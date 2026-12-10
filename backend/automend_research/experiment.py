@@ -35,6 +35,7 @@ from . import SCHEMA_VERSION
 from .agents import PROMPT_VERSION, make_single_llm, make_specialists
 from .dataset import Scenario, file_sha256, load_jsonl, validate_dataset
 from .devl import DEVL_VERSION, DeterministicVerifier
+from .llm_verifier import LLM_VERIFIER_VERSION, VERIFIER_PROMPT_VERSION, LLMVerifier
 from .interfaces import AgentRunStatus, OrchestrationResult, OrchestratorConfig
 from .metrics import METRIC_DEFINITIONS, compute_all
 from .orchestrator import Orchestrator, run_method_a, run_method_b
@@ -53,9 +54,11 @@ METHODS = {
     "C_multi_agent": "Specialist agents + orchestrator, no verification (= Ablation 1)",
     "D_automend": "Specialist agents + orchestrator + deterministic DEVL + evidence-gated recommendations "
                   "(= Ablation 2)",
+    "ABL3_D_llm_verifier": "Method D with the DEVL replaced by an LLM-only verifier (Ablation 3)",
     "ABL4_D_hybrid": "Method D with rule fallback when all LLM providers fail (hybrid vs cloud-only, Ablation 4)",
 }
-PENDING_METHODS = {"ABL3_D_llm_verifier": "LLM-only verifier ablation: not implemented yet"}
+PENDING_METHODS: Dict[str, str] = {}
+VERIFIER_METHODS = ("D_automend", "ABL3_D_llm_verifier", "ABL4_D_hybrid")
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "experiment_name": "main_comparison",
@@ -142,8 +145,7 @@ def _prediction(sc: Scenario, method: str, res: Optional[OrchestrationResult], w
             "gt_label": gt["label"], "gt_severity": gt["severity"],
             "gt_supported_labels": gt.get("supported_labels", []), "latency_ms": round(wall_ms, 2),
             "cpu_time_ms": round(cpu_ms, 2), "peak_python_alloc_kb": round(peak_kb, 1),
-            "timestamp": datetime.now(timezone.utc).isoformat(), "has_verifier": method in ("D_automend",
-                                                                                              "ABL4_D_hybrid")}
+            "timestamp": datetime.now(timezone.utc).isoformat(), "has_verifier": method in VERIFIER_METHODS}
     if res is None:
         return {**base, "status": "failed", "final_label": "FAILED", "final_severity": None, "error": error,
                 "claims": [], "recommendations": [], "agent_runs": [], "providers": [], "llm_calls": 0}
@@ -202,7 +204,12 @@ class Runner:
                                                 self.cfg["orchestrator"]["agent_timeout_s"])
         hybrid = name == "ABL4_D_hybrid"
         agents = make_specialists(llm, name, fallback_to_rules=hybrid, rule_engine=RuleEngine(self.rules))
-        verifier = None if name == "C_multi_agent" else DeterministicVerifier(self.rules)
+        if name == "C_multi_agent":
+            verifier = None
+        elif name == "ABL3_D_llm_verifier":
+            verifier = self._llm_verifier = LLMVerifier(self._llm())
+        else:
+            verifier = DeterministicVerifier(self.rules)
         orch = Orchestrator(agents, oc, verifier, self.rec, self.rules, method=name)
         return lambda sc, rep: orch.run(sc.snapshot, sc.id, rep)
 
@@ -238,7 +245,8 @@ class Runner:
             "seed": cfg["seed"], "methods": {m: METHODS[m] for m in cfg["methods"]},
             "llm_chain": cfg["llm"]["chain"] if llm_methods else [],
             "prompt_version": PROMPT_VERSION, "thresholds_version": self.rules.version,
-            "devl_version": DEVL_VERSION, "schema_version": SCHEMA_VERSION,
+            "devl_version": DEVL_VERSION, "llm_verifier_version": LLM_VERIFIER_VERSION,
+            "verifier_prompt_version": VERIFIER_PROMPT_VERSION, "schema_version": SCHEMA_VERSION,
             "dependency_versions": _versions(),
             "environment": {"python": platform.python_version(), "platform": platform.platform(),
                             "machine": platform.machine(), "processor": platform.processor(),
@@ -255,6 +263,7 @@ class Runner:
         with open(raw_dir / "predictions.jsonl", "w", encoding="utf-8") as out:
             for m in cfg["methods"]:
                 fn = self._method(m)
+                n_vcalls = 0
                 self.log(f"[{exp_id}] method {m}: {len(chosen)} scenarios")
                 for sc in chosen:
                     rep = sc.user_report if cfg["include_user_report"] else ""
@@ -269,6 +278,14 @@ class Runner:
                     peak = tracemalloc.get_traced_memory()[1] / 1024
                     tracemalloc.stop()
                     p = _prediction(sc, m, res, wall, cpu, peak, self.rules, err)
+                    if m == "ABL3_D_llm_verifier":
+                        vc = self._llm_verifier.calls[n_vcalls:]
+                        n_vcalls = len(self._llm_verifier.calls)
+                        p["verifier_llm_calls"] = sum(c["attempts"] for c in vc)
+                        p["llm_calls"] += p["verifier_llm_calls"]
+                        p["llm_latency_ms"] = round((p.get("llm_latency_ms") or 0) + sum(c["latency_ms"] for c in vc), 2)
+                        p["verifier_failures"] = sum("verifier_failure" in n for v in p.get("verification", [])
+                                                     for n in v.get("notes", []))
                     preds.append(p)
                     out.write(json.dumps(p, ensure_ascii=False, default=str) + "\n")
                     out.flush()

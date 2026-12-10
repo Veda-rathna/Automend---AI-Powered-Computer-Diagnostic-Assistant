@@ -94,11 +94,24 @@
 - Not done yet: real/controlled captures (need the Windows PC), expert validation, real LLM runs, Ablation 3
   (LLM-only verifier), expert usefulness ratings, repair-cost MAE (no ground-truth costs exist).
 
+## Ablation 3 and figures (2026-12-10)
+
+- Added `backend/automend_research/llm_verifier.py` (LLM-only verifier, same interface/schema as the DEVL;
+  failures recorded as `verifier_failure` notes, claims set to INSUFFICIENT_EVIDENCE) and method
+  `ABL3_D_llm_verifier` in the runner (verifier LLM calls and latency added to the prediction record).
+- Added `figures.py` + `manage.py make_research_figures` (`--static` for architecture, agent workflow, DEVL
+  workflow and dataset distribution; `--experiment ID` for confusion matrices, accuracy/macro-F1 with Wilson CIs,
+  unsupported-claim charts, latency, CPU/memory overhead, cloud-only vs hybrid fallback). PNG 300 dpi + PDF.
+  Figures from mock runs carry a "PIPELINE TEST - NOT RESULTS" watermark and are git-ignored.
+- Static figures committed under `research/figures/architecture/` and `research/figures/dataset/`.
+- Tests: 97 passed. `requirements-research.txt` now includes matplotlib.
+- All four required ablations are now runnable (`research/experiments/ablations_config.yaml`).
+
 ## Next task
 
 Phase 5 (needs the researcher): capture controlled and real telemetry on the Windows PC, expert-review
 labels, provide a Gemini key (and optionally a local LLM), then run the main comparison and ablations.
-In parallel Claude can implement Ablation 3 and the figure scripts.
+Ablation 3 and figure scripts are done.
 
 ## Old Phase 3 plan (done)
 

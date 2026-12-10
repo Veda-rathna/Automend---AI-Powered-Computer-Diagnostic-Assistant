@@ -78,3 +78,4 @@ logs/
 # Research: pipeline tests with mock LLMs are not results
 research/results/**/pipeline_test*
 research/results/**/pipeline_test*/
+research/figures/pipeline_test/

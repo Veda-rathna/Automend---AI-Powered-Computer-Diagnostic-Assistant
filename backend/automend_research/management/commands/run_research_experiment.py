@@ -42,5 +42,5 @@ class Command(BaseCommand):
         except (ValueError, FileExistsError) as e:
             raise CommandError(str(e))
         self.stdout.write(self.style.SUCCESS(f"Experiment {result['experiment_id']} written to {result['raw_dir']}"))
-        if PENDING_METHODS:
+        if PENDING_METHODS:  # pragma: no cover
             self.stdout.write(f"Not yet available: {PENDING_METHODS}")

@@ -1,12 +1,13 @@
 # Ablations. Ablation 1 (no DEVL) = C_multi_agent and Ablation 2 (deterministic DEVL) = D_automend in the
-# main run; they are not re-run here. Ablation 3 (LLM-only verifier) is not implemented yet.
+# main run; they are not re-run here.
+# Ablation 3: D with deterministic DEVL vs D with an LLM-only verifier (same agents, same chain).
 # Ablation 4: hybrid (rule fallback) vs cloud-only, run with the cloud provider ONLY so that fallback is exercised.
-experiment_name: ablation4_hybrid_vs_cloud
+experiment_name: ablations_3_4
 dataset: research/dataset/processed/automend_pc_v0.1.0.jsonl
 splits: research/dataset/splits/automend_pc_v0.1.0_splits.json
 split: test
 seed: 20261210
-methods: [D_automend, ABL4_D_hybrid]
+methods: [D_automend, ABL3_D_llm_verifier, ABL4_D_hybrid]
 llm:
   chain: [gemini]
   timeout_s: 60
