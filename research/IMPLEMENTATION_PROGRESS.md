@@ -3,7 +3,7 @@
 | Phase | Status | Date | Notes |
 |---|---|---|---|
 | 1. Repository audit | Done | 2026-12-10 | See `REPOSITORY_AUDIT.md`. No source code changed. |
-| 2. Research architecture | Not started | | Awaiting decision on AutoGen vs plain-Python agents |
+| 2. Research architecture | Done | 2026-12-10 | Schemas, adapter, interfaces, DEVL design; 23 tests pass |
 | 3. Core implementation | Not started | | |
 | 4. Experimental infrastructure | Not started | | |
 | 5. Experimental validation | Not started | | Needs Windows machine for real telemetry; Gemini key for cloud runs |
@@ -34,6 +34,23 @@
 | 6 Documentation and figures | 1–2 | Phase 5 results |
 | 7 QA | 1 | all |
 
+## Phase 2 summary
+
+- Files created: `backend/automend_research/{__init__,schemas,telemetry_adapter,interfaces}.py`,
+  `backend/automend_research/tests/{test_schemas,test_telemetry_adapter}.py`, `backend/pytest.ini`,
+  `backend/requirements-research.txt`, `research/methodology/system_architecture.md`.
+- Files modified: none outside `research/` (production code untouched).
+- Architecture decisions: stdlib-only schemas (no new runtime dependency); closed fault-label set shared by
+  methods and ground truth; every metric recorded with explicit availability; DEVL re-derives support from
+  the snapshot instead of trusting citations; bounded one-round orchestration.
+- Tests: `cd backend && pytest` -> 23 passed (Linux, Python 3.13.18, pytest 8.3.4), including one
+  integration test that runs the unmodified production collector locally. No network or cloud calls.
+- New finding: legacy per-process CPU values are always 0.0 (psutil first-call behaviour); recorded as unavailable.
+- Unresolved: 9 of 24 metrics cannot be collected yet; DEVL thresholds still need documented sources;
+  `manage.py test` still fails on the legacy manual script (pytest is the supported runner).
+
 ## Next task
 
-Phase 2: create `backend/automend_research/` with versioned telemetry, evidence, finding and verification schemas, plus a pytest harness, without touching production views.
+Phase 3: research-side collectors for missing metrics, rule engine (Method A), deterministic DEVL with
+threshold config, hardened provider wrapper (call-time fallback, timeout, retry, provenance, mock provider),
+then the four specialist agents and the bounded orchestrator.

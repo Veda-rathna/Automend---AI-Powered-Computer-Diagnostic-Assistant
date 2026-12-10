@@ -72,6 +72,7 @@ Database: SQLite (`backend/db.sqlite3`, committed to git). PostgreSQL is **not**
 | Local LLaMA provider | 600 s timeout, `verify=False` (TLS verification disabled). |
 | Temperature telemetry | Base telemetry never records CPU temperature. The offline path checks `cpu.temperature > 85`, which is therefore always false. Temperature only exists via WMI `MSAcpi_ThermalZoneTemperature` (direct tools, Windows, often unavailable) or LibreHardwareMonitor (optional DLL, not installed). |
 | Advanced telemetry init message | Prints "✅ Advanced telemetry initialized" even when both pythonnet and pynvml are missing (observed). |
+| Per-process CPU | `get_top_processes` reads `cpu_percent` on the first `process_iter` pass with no interval; psutil documents this as returning 0.0, so the "top CPU processes" sent to the LLM are not meaningful (found in Phase 2). |
 | Storage health | Only WMI `Win32_DiskDrive.Status`. No SMART attributes, no disk I/O counters/latency. |
 | Network diagnosis | Byte/packet/error counters and a connection list only. No latency, packet-loss, DNS or connectivity tests. |
 | Hardware vs software classification | Parsed from an `<MCP_TASKS>` JSON block inside free text; silently defaults to "software" if parsing fails. Offline path uses user-text keywords only (e.g., "clicking" ⇒ hardware). |

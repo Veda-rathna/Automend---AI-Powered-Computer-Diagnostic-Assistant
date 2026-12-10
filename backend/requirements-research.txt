@@ -1,0 +1,2 @@
+# Research/test-only dependencies. Production requirements stay in requirements.txt.
+pytest==8.3.4
