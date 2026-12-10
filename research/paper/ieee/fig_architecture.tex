@@ -1,0 +1,58 @@
+% AutoMend architecture (TikZ, black and white)
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=1.5mm]},
+  box/.style={draw, rectangle, align=center, inner sep=1.5pt, line width=0.5pt, minimum height=6mm},
+  w/.style={text width=#1-3pt},
+  grp/.style={draw, dashed, line width=0.4pt, inner sep=1.8mm},
+  lbl/.style={font=\tiny\itshape, align=center},
+  arr/.style={->, line width=0.5pt},
+]
+% ---------------- column 1: telemetry sources
+\foreach \t/\y [count=\i] in {{OS counters (psutil)}/1.05, {Storage, SMART (WMI)}/0.35, {GPU, temperature}/-0.35, {Event log, net probe}/-1.05}
+  \node[box, w=29mm, minimum height=5mm] (s\i) at (0,\y) {\t};
+\node[grp, fit=(s1)(s2)(s3)(s4)] (gsrc) {};
+\node[lbl, above=0.5mm of gsrc] {Telemetry sources};
+
+% ---------------- column 2: snapshot + user report
+\node[box, w=27mm, minimum height=16mm] (snap) at (3.7,0.25)
+  {\textbf{Evidence snapshot}\\[1pt] EV001--EV024\\ value, unit, source,\\ \texttt{available} flag};
+\node[box, w=25mm] (user) at (3.7,-1.25) {User report};
+
+% ---------------- column 3: orchestrator + agents
+\node[box, w=35mm] (orch) at (7.05,1.15) {\textbf{Orchestrator}\\[-1pt] selection, budget, timeout};
+\foreach \t/\y [count=\i] in {Hardware/0.1, Software/-0.45, Performance/-1.0, Network/-1.55}
+  \node[box, w=25mm, minimum height=4.6mm] (a\i) at (7.05,\y) {\t\ agent};
+\node[grp, fit=(a1)(a2)(a3)(a4)] (gag) {};
+
+% ---------------- column 4: DEVL
+\node[box, w=27mm, minimum height=16mm, line width=1.1pt] (devl) at (10.6,-0.35)
+  {\textbf{Evidence}\\\textbf{verification (DEVL)}\\[1pt] deterministic rules\\ R1--R10 per claim};
+\node[box, w=27mm] (cfg) at (10.6,-1.95) {Rule configuration\\[-1pt] thresholds-1.0};
+
+% ---------------- column 5: outcomes
+\node[box, w=31mm] (rec) at (15.15,0.75) {Recommendation agent\\[-1pt] + safety filter};
+\node[box, w=31mm] (rev) at (15.15,-0.35) {Revised advice\\[-1pt] (claim rejected)};
+\node[box, w=31mm] (hum) at (15.15,-1.45) {Human review\\[-1pt] (claim escalated)};
+
+% ---------------- provider layer
+\node[box, dashed, w=64mm] (llm) at (6.3,-2.75)
+  {LLM provider layer: cloud model, local fallback\\[-1pt] timeout, bounded retry, secret redaction};
+
+% ---------------- arrows
+\draw[arr] (gsrc.east) -- (gsrc.east -| snap.west);
+\draw[arr] (snap.east |- orch.west) -- (orch.west);
+\draw[arr] (user.east) -- ++(2.5mm,0) |- ([yshift=-1.2mm]orch.west);
+\draw[arr] (orch.south) -- (gag.north);
+\draw[arr] (gag.east |- devl.west) -- node[above, lbl]{findings} (devl.west);
+\draw[arr] (cfg.north) -- (devl.south);
+\draw[arr, dashed] (llm.north -| gag.south) -- (gag.south);
+% independent re-check: snapshot goes to the DEVL directly
+\draw[arr] (snap.north) -- ++(0,0.75) -| node[lbl, above, pos=0.27]{same snapshot, re-checked independently of agent citations} (devl.north);
+% outcomes (bus at x = 12.55)
+\coordinate (bus) at (12.3,0);
+\draw[line width=0.5pt] (devl.east) -- (devl.east -| bus);
+\draw[arr] (devl.east -| bus) |- node[lbl, above, pos=0.73]{accept/qualify} (rec.west);
+\draw[arr] (devl.east -| bus) -- node[lbl, above, pos=0.55]{reject} (rev.west);
+\draw[arr] (devl.east -| bus) |- node[lbl, above, pos=0.73]{escalate} (hum.west);
+\end{tikzpicture}

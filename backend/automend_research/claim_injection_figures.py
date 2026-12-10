@@ -25,7 +25,11 @@ OUT_STYLE = {"asserted": ("white", ""), "escalated": ("0.80", ""), "abstained": 
 
 
 def _rows(path: Path):
-    with path.open() as f:
+    import gzip
+    if not path.exists() and path.with_suffix(path.suffix + ".gz").exists():
+        path = path.with_suffix(path.suffix + ".gz")
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as f:
         return [json.loads(l) for l in f]
 
 

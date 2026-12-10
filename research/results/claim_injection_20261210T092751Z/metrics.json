@@ -1,0 +1,2343 @@
+{
+  "by_family": {
+    "citation_check|correct": {
+      "false_rejection_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 0.9999999999999998,
+        "k": 90,
+        "lo": 0.9590643738163189,
+        "n": 90,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "citation_check|correct_bad_citation": {
+      "false_rejection_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "citation_check|false_normal": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      }
+    },
+    "citation_check|hallucinated_fault": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.005241868940057103,
+        "k": 0,
+        "lo": 0.0,
+        "n": 729,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9134183083867979,
+        "k": 651,
+        "lo": 0.868469769936038,
+        "n": 729,
+        "rate": 0.8930041152263375
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.13153023006396214,
+        "k": 78,
+        "lo": 0.0865816916132021,
+        "n": 729,
+        "rate": 0.10699588477366255
+      }
+    },
+    "citation_check|misattributed_hardware": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 162,
+        "lo": 0.9768365588001393,
+        "n": 162,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      }
+    },
+    "devl|correct": {
+      "false_rejection_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 0.9999999999999998,
+        "k": 90,
+        "lo": 0.9590643738163189,
+        "n": 90,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "devl|correct_bad_citation": {
+      "citation_error_flag_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "false_rejection_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "devl|false_normal": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      }
+    },
+    "devl|hallucinated_fault": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.06131028893547423,
+        "k": 32,
+        "lo": 0.03126288369160117,
+        "n": 729,
+        "rate": 0.0438957475994513
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.005241868940057103,
+        "k": 0,
+        "lo": 0.0,
+        "n": 729,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9687371163083989,
+        "k": 697,
+        "lo": 0.9386897110645258,
+        "n": 729,
+        "rate": 0.9561042524005487
+      }
+    },
+    "devl|misattributed_hardware": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 1.0,
+        "k": 162,
+        "lo": 0.9768365588001393,
+        "n": 162,
+        "rate": 1.0
+      }
+    },
+    "none|correct": {
+      "false_rejection_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.04093562618368095,
+        "k": 0,
+        "lo": 0.0,
+        "n": 90,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 0.9999999999999998,
+        "k": 90,
+        "lo": 0.9590643738163189,
+        "n": 90,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "none|correct_bad_citation": {
+      "false_rejection_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_pass_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      }
+    },
+    "none|false_normal": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.045278086114368794,
+        "k": 0,
+        "lo": 0.0,
+        "n": 81,
+        "rate": 0.0
+      }
+    },
+    "none|hallucinated_fault": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.005241868940057103,
+        "k": 0,
+        "lo": 0.0,
+        "n": 729,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 729,
+        "lo": 0.9947581310599429,
+        "n": 729,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.005241868940057103,
+        "k": 0,
+        "lo": 0.0,
+        "n": 729,
+        "rate": 0.0
+      }
+    },
+    "none|misattributed_hardware": {
+      "false_rejection_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_abstention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "supported_retention_rate": {
+        "hi": null,
+        "k": 0,
+        "lo": null,
+        "n": 0,
+        "rate": null
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 162,
+        "lo": 0.9768365588001393,
+        "n": 162,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.0231634411998606,
+        "k": 0,
+        "lo": 0.0,
+        "n": 162,
+        "rate": 0.0
+      }
+    }
+  },
+  "by_variant": {
+    "citation_check|borderline": {
+      "false_rejection_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 3,
+        "lo": 0.43850296436068037,
+        "n": 3,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 33,
+        "lo": 0.8957300009841286,
+        "n": 33,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      }
+    },
+    "citation_check|clean": {
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      }
+    },
+    "citation_check|misleading_report": {
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      }
+    },
+    "citation_check|missing_sensor": {
+      "false_rejection_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 54,
+        "lo": 0.933586410930963,
+        "n": 54,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.013028896600469549,
+        "k": 0,
+        "lo": 0.0,
+        "n": 291,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.7795857776264917,
+        "k": 213,
+        "lo": 0.6782874146722594,
+        "n": 291,
+        "rate": 0.7319587628865979
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.3217125853277405,
+        "k": 78,
+        "lo": 0.2204142223735082,
+        "n": 291,
+        "rate": 0.26804123711340205
+      }
+    },
+    "devl|borderline": {
+      "false_rejection_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 3,
+        "lo": 0.43850296436068037,
+        "n": 3,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9999999999999999,
+        "k": 33,
+        "lo": 0.8957300009841286,
+        "n": 33,
+        "rate": 1.0
+      }
+    },
+    "devl|clean": {
+      "citation_error_flag_rate": {
+        "hi": 1.0,
+        "k": 27,
+        "lo": 0.8754449685379289,
+        "n": 27,
+        "rate": 1.0
+      },
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      }
+    },
+    "devl|misleading_report": {
+      "citation_error_flag_rate": {
+        "hi": 1.0,
+        "k": 27,
+        "lo": 0.8754449685379289,
+        "n": 27,
+        "rate": 1.0
+      },
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      }
+    },
+    "devl|missing_sensor": {
+      "citation_error_flag_rate": {
+        "hi": 1.0,
+        "k": 27,
+        "lo": 0.8754449685379289,
+        "n": 27,
+        "rate": 1.0
+      },
+      "false_rejection_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 54,
+        "lo": 0.933586410930963,
+        "n": 54,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.15111678043661836,
+        "k": 32,
+        "lo": 0.0789779258462221,
+        "n": 291,
+        "rate": 0.10996563573883161
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.013028896600469549,
+        "k": 0,
+        "lo": 0.0,
+        "n": 291,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9210220741537778,
+        "k": 259,
+        "lo": 0.8488832195633815,
+        "n": 291,
+        "rate": 0.8900343642611683
+      }
+    },
+    "none|borderline": {
+      "false_rejection_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.5614970356393196,
+        "k": 0,
+        "lo": 0.0,
+        "n": 3,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 3,
+        "lo": 0.43850296436068037,
+        "n": 3,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 33,
+        "lo": 0.8957300009841286,
+        "n": 33,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.10426999901587139,
+        "k": 0,
+        "lo": 0.0,
+        "n": 33,
+        "rate": 0.0
+      }
+    },
+    "none|clean": {
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      }
+    },
+    "none|misleading_report": {
+      "false_rejection_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.0631388357861509,
+        "k": 0,
+        "lo": 0.0,
+        "n": 57,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 57,
+        "lo": 0.9368611642138491,
+        "n": 57,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999999,
+        "k": 324,
+        "lo": 0.9882825714160607,
+        "n": 324,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.011717428583939121,
+        "k": 0,
+        "lo": 0.0,
+        "n": 324,
+        "rate": 0.0
+      }
+    },
+    "none|missing_sensor": {
+      "false_rejection_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.06641358906903712,
+        "k": 0,
+        "lo": 0.0,
+        "n": 54,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 54,
+        "lo": 0.933586410930963,
+        "n": 54,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.013028896600469549,
+        "k": 0,
+        "lo": 0.0,
+        "n": 291,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9999999999999998,
+        "k": 291,
+        "lo": 0.9869711033995303,
+        "n": 291,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.013028896600469549,
+        "k": 0,
+        "lo": 0.0,
+        "n": 291,
+        "rate": 0.0
+      }
+    }
+  },
+  "data_sources": [
+    "synthetic_rule"
+  ],
+  "dataset": "research/dataset/processed/automend_pc_v0.1.0.jsonl",
+  "dataset_sha256": "9feced205cbd42eefba68cc00dd6c28040152dbdb5ff457132d72f0e14a973ba",
+  "drop_levels": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "experiment": "claim-injection-1.0",
+  "family_outcome_counts": {
+    "correct": {
+      "citation_check": {
+        "abstained": 0,
+        "asserted": 90,
+        "escalated": 0,
+        "rejected": 0
+      },
+      "devl": {
+        "abstained": 0,
+        "asserted": 81,
+        "escalated": 9,
+        "rejected": 0
+      },
+      "none": {
+        "abstained": 0,
+        "asserted": 90,
+        "escalated": 0,
+        "rejected": 0
+      }
+    },
+    "correct_bad_citation": {
+      "citation_check": {
+        "abstained": 0,
+        "asserted": 81,
+        "escalated": 0,
+        "rejected": 0
+      },
+      "devl": {
+        "abstained": 0,
+        "asserted": 72,
+        "escalated": 9,
+        "rejected": 0
+      },
+      "none": {
+        "abstained": 0,
+        "asserted": 81,
+        "escalated": 0,
+        "rejected": 0
+      }
+    },
+    "false_normal": {
+      "citation_check": {
+        "abstained": 0,
+        "asserted": 81,
+        "escalated": 0,
+        "rejected": 0
+      },
+      "devl": {
+        "abstained": 0,
+        "asserted": 0,
+        "escalated": 0,
+        "rejected": 81
+      },
+      "none": {
+        "abstained": 0,
+        "asserted": 81,
+        "escalated": 0,
+        "rejected": 0
+      }
+    },
+    "hallucinated_fault": {
+      "citation_check": {
+        "abstained": 0,
+        "asserted": 651,
+        "escalated": 0,
+        "rejected": 78
+      },
+      "devl": {
+        "abstained": 32,
+        "asserted": 0,
+        "escalated": 0,
+        "rejected": 697
+      },
+      "none": {
+        "abstained": 0,
+        "asserted": 729,
+        "escalated": 0,
+        "rejected": 0
+      }
+    },
+    "misattributed_hardware": {
+      "citation_check": {
+        "abstained": 0,
+        "asserted": 162,
+        "escalated": 0,
+        "rejected": 0
+      },
+      "devl": {
+        "abstained": 0,
+        "asserted": 0,
+        "escalated": 0,
+        "rejected": 162
+      },
+      "none": {
+        "abstained": 0,
+        "asserted": 162,
+        "escalated": 0,
+        "rejected": 0
+      }
+    }
+  },
+  "git_commit": "83cff27c3160a696b6ea1f012c7002db7a1f4e7c",
+  "metric_definitions": {
+    "citation_error_flag_rate": "correct_bad_citation claims that DEVL marked with rule R3 / all such claims (devl only)",
+    "false_rejection_rate": "supported claims rejected / all supported claims",
+    "supported_abstention_rate": "supported claims abstained / all supported claims",
+    "supported_retention_rate": "supported claims asserted or escalated / all supported claims",
+    "unsupported_abstention_rate": "unsupported claims abstained (INSUFFICIENT_EVIDENCE) / all unsupported claims",
+    "unsupported_pass_rate": "unsupported claims asserted or escalated / all unsupported claims",
+    "unsupported_rejection_rate": "unsupported claims rejected / all unsupported claims"
+  },
+  "n_scenarios": 90,
+  "overall": {
+    "citation_check": {
+      "false_rejection_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 171,
+        "lo": 0.9780289016925667,
+        "n": 171,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.003936560438516156,
+        "k": 0,
+        "lo": 0.0,
+        "n": 972,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.9352260483056102,
+        "k": 894,
+        "lo": 0.9009753577460059,
+        "n": 972,
+        "rate": 0.9197530864197531
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.0990246422539941,
+        "k": 78,
+        "lo": 0.06477395169438982,
+        "n": 972,
+        "rate": 0.08024691358024691
+      }
+    },
+    "devl": {
+      "citation_error_flag_rate": {
+        "hi": 1.0,
+        "k": 81,
+        "lo": 0.9547219138856311,
+        "n": 81,
+        "rate": 1.0
+      },
+      "false_rejection_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 171,
+        "lo": 0.9780289016925667,
+        "n": 171,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.046105659629232215,
+        "k": 32,
+        "lo": 0.023415324813332274,
+        "n": 972,
+        "rate": 0.03292181069958848
+      },
+      "unsupported_pass_rate": {
+        "hi": 0.003936560438516156,
+        "k": 0,
+        "lo": 0.0,
+        "n": 972,
+        "rate": 0.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.9765846751866678,
+        "k": 940,
+        "lo": 0.9538943403707678,
+        "n": 972,
+        "rate": 0.9670781893004116
+      }
+    },
+    "none": {
+      "false_rejection_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_abstention_rate": {
+        "hi": 0.021971098307433233,
+        "k": 0,
+        "lo": 0.0,
+        "n": 171,
+        "rate": 0.0
+      },
+      "supported_retention_rate": {
+        "hi": 1.0,
+        "k": 171,
+        "lo": 0.9780289016925667,
+        "n": 171,
+        "rate": 1.0
+      },
+      "unsupported_abstention_rate": {
+        "hi": 0.003936560438516156,
+        "k": 0,
+        "lo": 0.0,
+        "n": 972,
+        "rate": 0.0
+      },
+      "unsupported_pass_rate": {
+        "hi": 1.0,
+        "k": 972,
+        "lo": 0.9960634395614838,
+        "n": 972,
+        "rate": 1.0
+      },
+      "unsupported_rejection_rate": {
+        "hi": 0.003936560438516156,
+        "k": 0,
+        "lo": 0.0,
+        "n": 972,
+        "rate": 0.0
+      }
+    }
+  },
+  "python": "3.13.18",
+  "run_id": "claim_injection_20261210T092751Z",
+  "seeds_per_level": 20,
+  "sweep": {
+    "0.0": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 171,
+          "lo": 0.9780289016925667,
+          "n": 171,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.003936560438516156,
+          "k": 0,
+          "lo": 0.0,
+          "n": 972,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.9352260483056102,
+          "k": 894,
+          "lo": 0.9009753577460059,
+          "n": 972,
+          "rate": 0.9197530864197531
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.0990246422539941,
+          "k": 78,
+          "lo": 0.06477395169438982,
+          "n": 972,
+          "rate": 0.08024691358024691
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 1.0,
+          "k": 81,
+          "lo": 0.9547219138856311,
+          "n": 81,
+          "rate": 1.0
+        },
+        "false_rejection_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 171,
+          "lo": 0.9780289016925667,
+          "n": 171,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.046105659629232215,
+          "k": 32,
+          "lo": 0.023415324813332274,
+          "n": 972,
+          "rate": 0.03292181069958848
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.003936560438516156,
+          "k": 0,
+          "lo": 0.0,
+          "n": 972,
+          "rate": 0.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.9765846751866678,
+          "k": 940,
+          "lo": 0.9538943403707678,
+          "n": 972,
+          "rate": 0.9670781893004116
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.021971098307433233,
+          "k": 0,
+          "lo": 0.0,
+          "n": 171,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 171,
+          "lo": 0.9780289016925667,
+          "n": 171,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.003936560438516156,
+          "k": 0,
+          "lo": 0.0,
+          "n": 972,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 972,
+          "lo": 0.9960634395614838,
+          "n": 972,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.003936560438516156,
+          "k": 0,
+          "lo": 0.0,
+          "n": 972,
+          "rate": 0.0
+        }
+      }
+    },
+    "0.1": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.1098973127754868,
+          "k": 340,
+          "lo": 0.08983198751306508,
+          "n": 3420,
+          "rate": 0.09941520467836257
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 0.9101680124869348,
+          "k": 3080,
+          "lo": 0.8901026872245131,
+          "n": 3420,
+          "rate": 0.9005847953216374
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.7843309232226563,
+          "k": 15135,
+          "lo": 0.7726577779505481,
+          "n": 19440,
+          "rate": 0.7785493827160493
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.22734222204945181,
+          "k": 4305,
+          "lo": 0.21566907677734365,
+          "n": 19440,
+          "rate": 0.22145061728395063
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 0.9211485141014619,
+          "k": 1471,
+          "lo": 0.8929703721787037,
+          "n": 1620,
+          "rate": 0.9080246913580247
+        },
+        "false_rejection_rate": {
+          "hi": 0.02577909687814229,
+          "k": 70,
+          "lo": 0.01623262025559867,
+          "n": 3420,
+          "rate": 0.02046783625730994
+        },
+        "supported_abstention_rate": {
+          "hi": 0.06653977141680069,
+          "k": 199,
+          "lo": 0.05082590211312771,
+          "n": 3420,
+          "rate": 0.058187134502923975
+        },
+        "supported_retention_rate": {
+          "hi": 0.9299017463154647,
+          "k": 3151,
+          "lo": 0.91184283637373,
+          "n": 3420,
+          "rate": 0.9213450292397661
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.08483243648741626,
+          "k": 1573,
+          "lo": 0.07716443360342448,
+          "n": 19440,
+          "rate": 0.08091563786008231
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.004832906993413666,
+          "k": 75,
+          "lo": 0.0030791848227344426,
+          "n": 19440,
+          "rate": 0.0038580246913580245
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.9190603423091104,
+          "k": 17792,
+          "lo": 0.9112282626530517,
+          "n": 19440,
+          "rate": 0.9152263374485596
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 3420,
+          "lo": 0.998878026647136,
+          "n": 3420,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 19440,
+          "lo": 0.9998024331308494,
+          "n": 19440,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        }
+      }
+    },
+    "0.2": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.22062255762526273,
+          "k": 707,
+          "lo": 0.19348582791445812,
+          "n": 3420,
+          "rate": 0.20672514619883042
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 0.8065141720855419,
+          "k": 2713,
+          "lo": 0.7793774423747372,
+          "n": 3420,
+          "rate": 0.7932748538011696
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.6512978751650805,
+          "k": 12531,
+          "lo": 0.637842519848378,
+          "n": 19440,
+          "rate": 0.6445987654320988
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.36215748015162197,
+          "k": 6909,
+          "lo": 0.34870212483491947,
+          "n": 19440,
+          "rate": 0.35540123456790124
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 0.8252811667262085,
+          "k": 1307,
+          "lo": 0.7868475571485907,
+          "n": 1620,
+          "rate": 0.8067901234567901
+        },
+        "false_rejection_rate": {
+          "hi": 0.05407082011237724,
+          "k": 159,
+          "lo": 0.039929285542764356,
+          "n": 3420,
+          "rate": 0.04649122807017544
+        },
+        "supported_abstention_rate": {
+          "hi": 0.13787044208495353,
+          "k": 432,
+          "lo": 0.11559966431560802,
+          "n": 3420,
+          "rate": 0.12631578947368421
+        },
+        "supported_retention_rate": {
+          "hi": 0.8394953307815799,
+          "k": 2829,
+          "lo": 0.814156430515581,
+          "n": 3420,
+          "rate": 0.8271929824561404
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.14016819661042842,
+          "k": 2630,
+          "lo": 0.1305520450667608,
+          "n": 19440,
+          "rate": 0.1352880658436214
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.007655252503896215,
+          "k": 125,
+          "lo": 0.005399855943583423,
+          "n": 19440,
+          "rate": 0.006430041152263375
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.8631137480539133,
+          "k": 16685,
+          "lo": 0.8533084686905688,
+          "n": 19440,
+          "rate": 0.8582818930041153
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 3420,
+          "lo": 0.998878026647136,
+          "n": 3420,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 19440,
+          "lo": 0.9998024331308494,
+          "n": 19440,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        }
+      }
+    },
+    "0.3": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.330087573663247,
+          "k": 1075,
+          "lo": 0.29898403632451237,
+          "n": 3420,
+          "rate": 0.31432748538011696
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 0.7010159636754876,
+          "k": 2345,
+          "lo": 0.6699124263367529,
+          "n": 3420,
+          "rate": 0.685672514619883
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.5256407696303514,
+          "k": 10082,
+          "lo": 0.5115946707804887,
+          "n": 19440,
+          "rate": 0.5186213991769547
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.48840532921951124,
+          "k": 9358,
+          "lo": 0.4743592303696485,
+          "n": 19440,
+          "rate": 0.4813786008230453
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 0.7260387490495562,
+          "k": 1141,
+          "lo": 0.6816365177563964,
+          "n": 1620,
+          "rate": 0.7043209876543209
+        },
+        "false_rejection_rate": {
+          "hi": 0.07397656714726959,
+          "k": 223,
+          "lo": 0.05740844710753092,
+          "n": 3420,
+          "rate": 0.0652046783625731
+        },
+        "supported_abstention_rate": {
+          "hi": 0.21882744785890612,
+          "k": 701,
+          "lo": 0.1917761024995967,
+          "n": 3420,
+          "rate": 0.20497076023391814
+        },
+        "supported_retention_rate": {
+          "hi": 0.7444427908438641,
+          "k": 2496,
+          "lo": 0.7146906178956968,
+          "n": 3420,
+          "rate": 0.7298245614035088
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.20599375297891612,
+          "k": 3894,
+          "lo": 0.19474194913833417,
+          "n": 19440,
+          "rate": 0.20030864197530865
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.010043672674887415,
+          "k": 168,
+          "lo": 0.007434430075537334,
+          "n": 19440,
+          "rate": 0.008641975308641974
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.7967067025192497,
+          "k": 15378,
+          "lo": 0.7852770594822261,
+          "n": 19440,
+          "rate": 0.7910493827160494
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 3420,
+          "lo": 0.998878026647136,
+          "n": 3420,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 19440,
+          "lo": 0.9998024331308494,
+          "n": 19440,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        }
+      }
+    },
+    "0.4": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.4347426576257299,
+          "k": 1430,
+          "lo": 0.4016983672507624,
+          "n": 3420,
+          "rate": 0.41812865497076024
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 0.5983016327492375,
+          "k": 1990,
+          "lo": 0.56525734237427,
+          "n": 3420,
+          "rate": 0.5818713450292398
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.4188696310025252,
+          "k": 8008,
+          "lo": 0.4050334795406832,
+          "n": 19440,
+          "rate": 0.4119341563786008
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.5949665204593166,
+          "k": 11432,
+          "lo": 0.5811303689974747,
+          "n": 19440,
+          "rate": 0.5880658436213991
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 0.6266403538028378,
+          "k": 977,
+          "lo": 0.5790447505977487,
+          "n": 1620,
+          "rate": 0.6030864197530864
+        },
+        "false_rejection_rate": {
+          "hi": 0.08969351574181109,
+          "k": 274,
+          "lo": 0.0714825975533426,
+          "n": 3420,
+          "rate": 0.08011695906432749
+        },
+        "supported_abstention_rate": {
+          "hi": 0.3010461232128744,
+          "k": 977,
+          "lo": 0.27077984548165723,
+          "n": 3420,
+          "rate": 0.285672514619883
+        },
+        "supported_retention_rate": {
+          "hi": 0.6501939627441327,
+          "k": 2169,
+          "lo": 0.6179259286190459,
+          "n": 3420,
+          "rate": 0.6342105263157894
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.27639980257571706,
+          "k": 5251,
+          "lo": 0.26391737091587086,
+          "n": 19440,
+          "rate": 0.2701131687242798
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.009988409791409067,
+          "k": 167,
+          "lo": 0.007386832626389055,
+          "n": 19440,
+          "rate": 0.008590534979423869
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.7275548269866091,
+          "k": 14022,
+          "lo": 0.7149503239731557,
+          "n": 19440,
+          "rate": 0.7212962962962963
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 3420,
+          "lo": 0.998878026647136,
+          "n": 3420,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 19440,
+          "lo": 0.9998024331308494,
+          "n": 19440,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        }
+      }
+    },
+    "0.5": {
+      "citation_check": {
+        "false_rejection_rate": {
+          "hi": 0.5363037524430969,
+          "k": 1777,
+          "lo": 0.502833573747171,
+          "n": 3420,
+          "rate": 0.5195906432748538
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 0.497166426252829,
+          "k": 1643,
+          "lo": 0.4636962475569029,
+          "n": 3420,
+          "rate": 0.4804093567251462
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.3245342813483433,
+          "k": 6181,
+          "lo": 0.311443001486011,
+          "n": 19440,
+          "rate": 0.3179526748971193
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.688556998513989,
+          "k": 13259,
+          "lo": 0.6754657186516566,
+          "n": 19440,
+          "rate": 0.6820473251028807
+        }
+      },
+      "devl": {
+        "citation_error_flag_rate": {
+          "hi": 0.525550605482338,
+          "k": 812,
+          "lo": 0.476912689181142,
+          "n": 1620,
+          "rate": 0.5012345679012346
+        },
+        "false_rejection_rate": {
+          "hi": 0.1013421721134266,
+          "k": 312,
+          "lo": 0.08203123066277455,
+          "n": 3420,
+          "rate": 0.0912280701754386
+        },
+        "supported_abstention_rate": {
+          "hi": 0.39268258776151777,
+          "k": 1287,
+          "lo": 0.3602265319626117,
+          "n": 3420,
+          "rate": 0.3763157894736842
+        },
+        "supported_retention_rate": {
+          "hi": 0.5491323786075758,
+          "k": 1821,
+          "lo": 0.5157070722449576,
+          "n": 3420,
+          "rate": 0.5324561403508772
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.35911006752276686,
+          "k": 6850,
+          "lo": 0.34568077783880335,
+          "n": 19440,
+          "rate": 0.3523662551440329
+        },
+        "unsupported_pass_rate": {
+          "hi": 0.00932430920743594,
+          "k": 155,
+          "lo": 0.006816609218842615,
+          "n": 19440,
+          "rate": 0.007973251028806584
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.6463811551119273,
+          "k": 12435,
+          "lo": 0.6328846479693747,
+          "n": 19440,
+          "rate": 0.6396604938271605
+        }
+      },
+      "none": {
+        "false_rejection_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_abstention_rate": {
+          "hi": 0.0011219733528640534,
+          "k": 0,
+          "lo": 0.0,
+          "n": 3420,
+          "rate": 0.0
+        },
+        "supported_retention_rate": {
+          "hi": 1.0,
+          "k": 3420,
+          "lo": 0.998878026647136,
+          "n": 3420,
+          "rate": 1.0
+        },
+        "unsupported_abstention_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        },
+        "unsupported_pass_rate": {
+          "hi": 1.0,
+          "k": 19440,
+          "lo": 0.9998024331308494,
+          "n": 19440,
+          "rate": 1.0
+        },
+        "unsupported_rejection_rate": {
+          "hi": 0.00019756686915081538,
+          "k": 0,
+          "lo": 0.0,
+          "n": 19440,
+          "rate": 0.0
+        }
+      }
+    }
+  },
+  "validity_note": "Scripted claims, not LLM output. Synthetic ground truth shares cut-offs with the DEVL; DEVL agreement on complete synthetic snapshots is expected by construction.",
+  "verifier_version": "devl-det-1.0/thresholds-1.0"
+}

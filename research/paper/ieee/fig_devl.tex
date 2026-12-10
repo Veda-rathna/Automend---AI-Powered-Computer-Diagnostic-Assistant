@@ -1,0 +1,38 @@
+% DEVL per-claim decision procedure (TikZ, black and white)
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=1.4mm]},
+  pstep/.style={draw, rectangle, align=center, text width=50mm, inner sep=1.5pt, minimum height=5mm, line width=0.5pt},
+  dec/.style={draw, diamond, aspect=2.8, align=center, inner sep=0pt, text width=18mm, line width=0.5pt, font=\tiny},
+  res/.style={draw, rectangle, rounded corners=1.5pt, align=center, text width=21mm, inner sep=1.5pt, minimum height=5mm, line width=0.9pt, font=\tiny\bfseries},
+  lbl/.style={font=\tiny, inner sep=1pt},
+  arr/.style={->, line width=0.5pt},
+]
+\node[pstep] (in) at (0,0) {Claim: fault label + cited evidence IDs};
+\node[pstep, below=2.5mm of in] (cit) {Citation checks: R1 unknown ID,\\[-1pt] R2 unavailable, R3 irrelevant};
+\node[dec, below=2.5mm of cit] (req) {Required metric available? (R4)};
+\node[dec, below=2.5mm of req] (sup) {Support predicate met? (R5)};
+\node[dec, below=2.5mm of sup] (nor) {Normal predicate met? (R6)};
+\node[res, below=2.5mm of nor] (uns) {UNSUPPORTED};
+
+\node[res, right=7mm of req] (ins) {INSUFFICIENT EVIDENCE};
+\node[dec, right=4mm of sup, text width=11mm, aspect=2.2] (cok) {Citations valid?};
+\node[res, right=7mm of nor] (con) {CONTRADICTED};
+\node[res, text width=17mm, anchor=south west] (ver) at ($(cok.east)+(4mm,1.2mm)$) {VERIFIED};
+\node[res, text width=17mm, anchor=north west] (par) at ($(cok.east)+(4mm,-1.2mm)$) {PARTIALLY VERIFIED};
+
+\draw[arr] (in) -- (cit);
+\draw[arr] (cit) -- (req);
+\draw[arr] (req) -- node[lbl, above]{no} (ins);
+\draw[arr] (req) -- node[lbl, right]{yes} (sup);
+\draw[arr] (sup) -- node[lbl, above]{yes} (cok);
+\draw[arr] (cok.east) -- ++(1.5mm,0) |- node[lbl, above, pos=0.75]{yes} (ver.west);
+\draw[arr] (cok.east) -- ++(1.5mm,0) |- node[lbl, below, pos=0.75]{no} (par.west);
+\draw[arr] (sup) -- node[lbl, right]{no} (nor);
+\draw[arr] (nor) -- node[lbl, above]{yes} (con);
+\draw[arr] (nor) -- node[lbl, right]{no} (uns);
+
+\node[draw, dashed, align=left, text width=40mm, inner sep=2pt, font=\tiny, anchor=north west]
+  (note) at ($(con.south west)+(-2mm,-2.5mm)$)
+  {\textbf{Overrides.} R7: a physical-fault label cited only with utilisation metrics is at best UNSUPPORTED. R8: a verified claim with a critical reading or data-loss risk becomes HUMAN REVIEW REQUIRED. R10: a \emph{confirmed} physical fault is downgraded to \emph{suspected}.};
+\end{tikzpicture}

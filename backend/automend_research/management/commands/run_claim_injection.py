@@ -1,5 +1,6 @@
 """Run the claim-injection verifier evaluation (no LLM calls). Never overwrites results."""
 import datetime as dt
+import gzip
 import hashlib
 import json
 import platform
@@ -32,13 +33,15 @@ class Command(BaseCommand):
         out.mkdir(parents=True, exist_ok=False)
         v = DeterministicVerifier()
         base = ci.evaluate(scenarios, v)
-        (out / "claims_p0.jsonl").write_text(ci.dumps_rows(base))
+        with gzip.open(out / "claims_p0.jsonl.gz", "wt") as fh:
+            fh.write(ci.dumps_rows(base))
         sweep_rows = []
         drops = [float(x) for x in o["drop"].split(",")]
         for p in drops:
             for s in (range(o["seeds"]) if p > 0 else [0]):
                 sweep_rows += ci.evaluate(scenarios, v, drop_p=p, seed=s)
-        (out / "claims_sweep.jsonl").write_text(ci.dumps_rows(sweep_rows))
+        with gzip.open(out / "claims_sweep.jsonl.gz", "wt") as fh:
+            fh.write(ci.dumps_rows(sweep_rows))
         try:
             commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
         except Exception:

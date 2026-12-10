@@ -124,3 +124,10 @@ then the four specialist agents and the bounded orchestrator.
 - 12 references, each checked online on 2026-12-10; 9 peer-reviewed, 3 preprints. Some DOIs/pages marked TODO-verify. Papers were located and verified, not read in full: their findings are not summarised.
 - Results, Discussion and Conclusion are placeholders awaiting Phase 5. No numbers were written.
 - The scaffold is not a manuscript: the researcher and guide must write and approve the final text per the conference AI-use policy.
+
+## Claim-injection verifier evaluation + IEEE B/W paper (2026-12-10)
+- New: `claim_injection.py`, `claim_injection_figures.py`, command `run_claim_injection`, 5 tests (102 total pass).
+- Run `research/results/claim_injection_20261210T092751Z` (raw claims gzipped): 1,143 scripted claims on 90 synthetic scenarios; verifiers none / citation_check / DEVL; sensor-dropout sweep p=0.1..0.5 x 20 seeds. No LLM calls.
+- Key results: unsupported pass rate 100% / 92.0% / 0.0% (DEVL CI 0-0.4%); at p=0.5 DEVL passes 0.8% unsupported and rejects 9.1% supported (citation check 31.8% / 52.0%). Weakness found: false "normal" verified when the fault sensor is dropped (690 sweep cases).
+- Validity: scripted claims, synthetic GT shares thresholds with DEVL -> component behaviour only.
+- Paper `research/paper/ieee/` rewritten: black and white, TikZ diagrams, results section with the above; end-to-end section still pending.
