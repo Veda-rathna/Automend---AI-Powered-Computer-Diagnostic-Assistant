@@ -149,6 +149,7 @@ class LLMAgent(DiagnosticAgent):
                 call = self.llm.complete(prompt)
             except AllProvidersFailed as exc:
                 run.llm_calls = len(exc.attempts)
+                run.llm_latency_ms = round(sum(a.latency_ms for a in exc.attempts), 2)
                 failed = sorted({a.provider for a in exc.attempts})
                 if self.fallback_to_rules:
                     run = self._rule_fallback(ctx, run, failed)
@@ -157,6 +158,7 @@ class LLMAgent(DiagnosticAgent):
                 run.error = str(exc)
                 return run
             run.llm_calls = len(call.attempts)
+            run.llm_latency_ms = call.total_latency_ms
             run.provider, run.model = call.provider, call.model
             run.prompt_tokens, run.completion_tokens = call.prompt_tokens, call.completion_tokens
             run.raw_output = call.content[:RAW_OUTPUT_LIMIT]

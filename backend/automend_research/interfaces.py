@@ -45,6 +45,7 @@ class AgentRun:
     status: AgentRunStatus
     findings: List[Finding] = field(default_factory=list)
     latency_ms: float = 0.0
+    llm_latency_ms: Optional[float] = None   # time inside LLM calls incl. retries/backoff
     provider: str = ""
     model: str = ""
     llm_calls: int = 0

@@ -5,7 +5,7 @@
 | 1. Repository audit | Done | 2026-12-10 | See `REPOSITORY_AUDIT.md`. No source code changed. |
 | 2. Research architecture | Done | 2026-12-10 | Schemas, adapter, interfaces, DEVL design; 23 tests pass |
 | 3. Core implementation | Done (mocked LLM only) | 2026-12-10 | Rules, DEVL, providers, agents, orchestrator, collectors; 71 tests pass |
-| 4. Experimental infrastructure | Not started | | |
+| 4. Experimental infrastructure | Done | 2026-12-10 | Benchmark v0.1.0 (90 synthetic), runner, metrics, stats, capture tool; 93 tests pass |
 | 5. Experimental validation | Not started | | Needs Windows machine for real telemetry; Gemini key for cloud runs |
 | 6. Research documentation | Not started | | |
 | 7. Quality assurance | Not started | | |
@@ -76,11 +76,29 @@
 - The legacy Gemini provider reports 0 tokens; the wrapper records tokens as unknown (None) for it.
 - Rules are single-snapshot; 'sustained' conditions need multi-sample telemetry.
 
+## Phase 4 summary
+
+- Created in `backend/automend_research/`: `dataset.py`, `synth.py`, `capture.py`, `metrics.py`, `stats.py`,
+  `experiment.py`, `apps.py`, management commands `build_benchmark`, `capture_telemetry`,
+  `run_research_experiment`, tests `test_dataset/test_metrics_stats/test_experiment/test_capture.py`.
+- Created in `research/`: `dataset/{README,DATA_DICTIONARY,DATA_PROVENANCE}.md`, `dataset/processed/automend_pc_v0.1.0.jsonl`,
+  `dataset/splits/...json`, `validation/dataset_validation.md`, `experiments/{experiment_config,ablations_config}.yaml`,
+  `methodology/{experimental_protocol,reproducibility}.md`.
+- Modified: `backend/pc_diagnostic/settings.py` (added `automend_research` to INSTALLED_APPS: no models, no
+  migrations, commands only); `backend/requirements-research.txt` (numpy, scipy, PyYAML); `.gitignore`
+  (mock pipeline-test results); `experiment.py` records rule fallback.
+- Tests: `cd backend && pytest` -> 93 passed (Linux, Python 3.13.18). Benchmark rebuild from seed is byte-identical.
+- Pipeline dry run: `run_research_experiment --method all --llm-chain mock_normal` completed on the 30 test
+  scenarios and produced predictions, metrics, statistics and a report. Mock runs are flagged PIPELINE TEST ONLY
+  and git-ignored; their numbers are not results.
+- Not done yet: real/controlled captures (need the Windows PC), expert validation, real LLM runs, Ablation 3
+  (LLM-only verifier), expert usefulness ratings, repair-cost MAE (no ground-truth costs exist).
+
 ## Next task
 
-Phase 4: AutoMend-PC Diagnostic Benchmark (synthetic generator with documented rules first, then
-controlled/real capture scripts), dataset validation and splits, `run_research_experiment` management command,
-metrics and statistics.
+Phase 5 (needs the researcher): capture controlled and real telemetry on the Windows PC, expert-review
+labels, provide a Gemini key (and optionally a local LLM), then run the main comparison and ablations.
+In parallel Claude can implement Ablation 3 and the figure scripts.
 
 ## Old Phase 3 plan (done)
 

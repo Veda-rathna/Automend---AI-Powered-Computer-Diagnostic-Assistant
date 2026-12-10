@@ -1,2 +1,5 @@
 # Research/test-only dependencies. Production requirements stay in requirements.txt.
 pytest==8.3.4
+numpy==2.5.5
+scipy==1.18.1
+PyYAML==6.0.4

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'ai_diagnostic',
+    'automend_research',  # research prototype: no models, management commands only
 ]
 
 MIDDLEWARE = [

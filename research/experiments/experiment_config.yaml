@@ -1,0 +1,23 @@
+# Main comparison (Methods A-D) on the held-out test split.
+# Run from backend/:  python manage.py run_research_experiment --config research/experiments/experiment_config.yaml
+# Requires GEMINI_API_KEY (cloud) and/or a local llama.cpp server (LLAMA_API_BASE). Cloud runs are nondeterministic.
+experiment_name: main_comparison
+dataset: research/dataset/processed/automend_pc_v0.1.0.jsonl
+splits: research/dataset/splits/automend_pc_v0.1.0_splits.json
+split: test            # train/dev may be used for prompt and threshold development; test only for final runs
+seed: 20261210
+methods: [A_rules, B_single_llm, C_multi_agent, D_automend]
+llm:
+  chain: [gemini, local]   # main comparison; record which provider answered each call
+  timeout_s: 60
+  max_retries: 2
+  backoff_base_s: 1.0
+  temperature: 0.0
+  max_tokens: 2000
+orchestrator:
+  agent_timeout_s: 90
+  max_llm_calls_per_scenario: 6
+  run_agents_in_parallel: false
+bootstrap_samples: 2000
+output_root: research/results
+include_user_report: true
