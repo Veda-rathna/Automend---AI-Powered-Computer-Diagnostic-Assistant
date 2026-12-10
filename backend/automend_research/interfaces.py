@@ -85,6 +85,8 @@ class OrchestrationResult:
     final_label: str = ""
     final_severity: str = ""
     conflicts: List[Dict[str, Any]] = field(default_factory=list)
+    recommendations: List[Dict[str, Any]] = field(default_factory=list)
+    method: str = ""
     latency_ms: float = 0.0
     notes: List[str] = field(default_factory=list)
 

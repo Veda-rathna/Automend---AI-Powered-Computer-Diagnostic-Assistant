@@ -1,8 +1,8 @@
 # AutoMend Research Architecture (Phase 2 design)
 
-Status: design, 2026-12-10. Schemas and interfaces are implemented and unit-tested
-(`backend/automend_research/schemas.py`, `telemetry_adapter.py`, `interfaces.py`).
-Agents, orchestrator and DEVL are designed here and implemented in Phase 3.
+Status: implemented 2026-12-10 (Phase 3) and unit-tested with mocked LLMs. Module map:
+`schemas.py`, `telemetry_adapter.py`, `collectors.py`, `rules.py` + `config/thresholds_v1.json`, `devl.py`,
+`providers.py`, `agents.py`, `recommendation.py`, `safety.py`, `orchestrator.py` (all in `backend/automend_research/`).
 
 Decision (researcher, 2026-12-10): **plain-Python agents** over the existing
 `pc_diagnostic.llm` provider layer. AutoGen is not used.

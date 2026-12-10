@@ -186,7 +186,10 @@ def build_evidence(values: Dict[str, Tuple[Scalar, str, str]],
 
 def snapshot_from_legacy(raw: Dict[str, Any], snapshot_id: str,
                          data_source: DataSource = DataSource.REAL,
-                         provenance: Optional[Dict[str, Any]] = None) -> TelemetrySnapshot:
+                         provenance: Optional[Dict[str, Any]] = None,
+                         extra: Optional[Dict[str, Tuple[Scalar, str, str]]] = None) -> TelemetrySnapshot:
+    """``extra``: values from ``collectors.collect_extra`` (research-side collectors).
+    They fill metrics the legacy collector lacks and replace the unusable legacy values."""
     if not isinstance(raw, dict):
         raise ValueError("legacy telemetry must be a dict")
     sysinfo = raw.get("system_info") if isinstance(raw.get("system_info"), dict) else {}
@@ -195,13 +198,14 @@ def snapshot_from_legacy(raw: Dict[str, Any], snapshot_id: str,
         "adapter_version": ADAPTER_VERSION,
         "collector": "pc_diagnostic.hardware_monitor.HardwareMonitor",
         "issue_types_detected": raw.get("issue_types_detected", []),
+        "extra_collectors": sorted(extra) if extra else [],
     }
     prov.update(provenance or {})
     return TelemetrySnapshot(
         snapshot_id=snapshot_id,
         collected_at=str(raw.get("timestamp") or ""),
         data_source=data_source,
-        evidence=build_evidence(_extract(raw)),
+        evidence=build_evidence({**_extract(raw), **(extra or {})}),
         os=str(sysinfo.get("platform") or platform.system()),
         hardware={k: sysinfo.get(k) for k in ("processor", "machine") if sysinfo.get(k)},
         provenance=prov,

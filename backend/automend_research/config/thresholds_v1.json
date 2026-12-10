@@ -1,0 +1,35 @@
+{
+  "version": "thresholds-1.0",
+  "status": "PROVISIONAL engineering defaults. Each value needs a documented source (vendor documentation or literature) before it is reported in the paper.",
+  "single_snapshot_note": "All rules evaluate one snapshot. 'Sustained' conditions need multi-sample telemetry, which is not yet collected.",
+  "labels": {
+    "cpu_saturation":              {"support": {"cpu.utilization_percent": [">=", 90]},
+                                    "normal":  {"cpu.utilization_percent": ["<", 70]}},
+    "memory_pressure":             {"support": {"memory.utilization_percent": [">=", 90]},
+                                    "normal":  {"memory.utilization_percent": ["<", 75]}},
+    "disk_io_bottleneck":          {"support": {"disk_io.busy_percent": [">=", 90]},
+                                    "normal":  {"disk_io.busy_percent": ["<", 60]}},
+    "storage_health_warning":      {"support": {"storage.smart_warning": ["==", true], "storage.device_status": ["in", ["Pred Fail", "Degraded", "Error"]]},
+                                    "normal":  {"storage.smart_warning": ["==", false]}},
+    "gpu_abnormality":             {"support": {"gpu.utilization_percent": [">=", 98]},
+                                    "normal":  {"gpu.utilization_percent": ["<", 80]}},
+    "thermal_anomaly":             {"support": {"cpu.temperature_c": [">=", 90], "gpu.temperature_c": [">=", 88]},
+                                    "normal":  {"cpu.temperature_c": ["<", 80], "gpu.temperature_c": ["<", 80]},
+                                    "critical": {"cpu.temperature_c": [">=", 100], "gpu.temperature_c": [">=", 95]}},
+    "application_crash":           {"support": {"os.app_crash_events_24h": [">=", 1]},
+                                    "normal":  {"os.app_crash_events_24h": ["==", 0]}},
+    "background_process_overload": {"support": {"process.top_cpu_percent": [">=", 50], "process.top_memory_percent": [">=", 40]},
+                                    "normal":  {"process.top_cpu_percent": ["<", 20], "process.top_memory_percent": ["<", 20]}},
+    "network_connectivity":        {"support": {"network.dns_resolution_ok": ["==", false], "network.packet_loss_percent": [">=", 10], "network.latency_ms": [">=", 300]},
+                                    "normal":  {"network.dns_resolution_ok": ["==", true], "network.packet_loss_percent": ["<", 1]}}
+  },
+  "normal_requires_available": ["cpu.utilization_percent", "memory.utilization_percent"],
+  "primary_label_priority": [
+    "storage_health_warning", "thermal_anomaly", "application_crash", "network_connectivity",
+    "background_process_overload", "disk_io_bottleneck", "memory_pressure", "cpu_saturation", "gpu_abnormality"
+  ],
+  "physical_fault_labels": ["storage_health_warning", "thermal_anomaly", "gpu_abnormality"],
+  "utilisation_metrics": ["cpu.utilization_percent", "memory.utilization_percent", "memory.swap_utilization_percent",
+                          "gpu.utilization_percent", "disk_io.busy_percent", "storage.max_partition_usage_percent",
+                          "process.top_cpu_percent", "process.top_memory_percent"]
+}

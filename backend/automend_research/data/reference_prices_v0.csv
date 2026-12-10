@@ -1,0 +1,7 @@
+fault_label,item,min_inr,max_inr,currency,source,source_date,verified
+storage_health_warning,Storage drive replacement incl. OS migration/reinstall,4000,18000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false
+thermal_anomaly,Cooling cleanup / thermal paste / fan replacement,1500,9000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false
+gpu_abnormality,GPU repair or replacement (model-dependent),15000,85000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false
+memory_pressure,RAM upgrade (optional; not a repair),3000,12000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false
+application_crash,Software troubleshooting service,0,4000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false
+background_process_overload,Software troubleshooting service,0,4000,INR,"legacy AutoMend estimate_repair_cost table (no source recorded)",unknown,false

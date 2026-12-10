@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1. Repository audit | Done | 2026-12-10 | See `REPOSITORY_AUDIT.md`. No source code changed. |
 | 2. Research architecture | Done | 2026-12-10 | Schemas, adapter, interfaces, DEVL design; 23 tests pass |
-| 3. Core implementation | Not started | | |
+| 3. Core implementation | Done (mocked LLM only) | 2026-12-10 | Rules, DEVL, providers, agents, orchestrator, collectors; 71 tests pass |
 | 4. Experimental infrastructure | Not started | | |
 | 5. Experimental validation | Not started | | Needs Windows machine for real telemetry; Gemini key for cloud runs |
 | 6. Research documentation | Not started | | |
@@ -49,7 +49,40 @@
 - Unresolved: 9 of 24 metrics cannot be collected yet; DEVL thresholds still need documented sources;
   `manage.py test` still fails on the legacy manual script (pytest is the supported runner).
 
+## Phase 3 summary
+
+- Files created (all under `backend/automend_research/`): `rules.py`, `config/thresholds_v1.json`, `devl.py`,
+  `providers.py`, `agents.py`, `recommendation.py`, `data/reference_prices_v0.csv`, `safety.py`, `orchestrator.py`,
+  `collectors.py`, tests `test_rules/test_devl/test_providers/test_agents/test_orchestrator/test_recommendation/test_collectors.py`.
+- Files modified: `interfaces.py` (added `recommendations`, `method` to OrchestrationResult), `telemetry_adapter.py`
+  (optional `extra` values from research collectors). Production app code still untouched.
+- Methods now runnable in code: A `run_method_a`, B `run_method_b`, C `Orchestrator(verifier=None)`,
+  D `Orchestrator(verifier=DeterministicVerifier())`.
+- Tests: `cd backend && pytest` -> 71 passed (Linux, Python 3.13.18). All LLM behaviour is MOCKED; these tests prove
+  control flow, validation and safety behaviour only, not diagnostic performance.
+- Behaviour shown by tests on the prompt's example (CPU 95 %, RAM 91 %, storage OK, agent claims storage failure):
+  Method C outputs `storage_health_warning`; Method D rejects it (UNSUPPORTED, rules R3+R7) and outputs a
+  CPU/memory label with no replacement suggestion. This is a unit-test scenario, not an experimental result.
+
+### Known limitations introduced or confirmed in Phase 3
+
+- Thresholds (`thresholds-1.0`) are provisional engineering defaults with no documented source yet.
+- Method A and the deterministic DEVL share the same predicates; A-vs-D comparisons must state this.
+- Timeouts stop waiting but cannot kill a running provider thread (Python limitation); late results are discarded.
+- Reference prices are the legacy unsourced table, every row flagged `verified=false`.
+- Windows collectors (event counts, SMART) are implemented but only tested with fakes; need a Windows run.
+- Disk busy % on Windows is an approximation from read+write time (capped at 100 %).
+- Network probe uses TCP connect, not ICMP; it is off unless a host is configured.
+- The legacy Gemini provider reports 0 tokens; the wrapper records tokens as unknown (None) for it.
+- Rules are single-snapshot; 'sustained' conditions need multi-sample telemetry.
+
 ## Next task
+
+Phase 4: AutoMend-PC Diagnostic Benchmark (synthetic generator with documented rules first, then
+controlled/real capture scripts), dataset validation and splits, `run_research_experiment` management command,
+metrics and statistics.
+
+## Old Phase 3 plan (done)
 
 Phase 3: research-side collectors for missing metrics, rule engine (Method A), deterministic DEVL with
 threshold config, hardened provider wrapper (call-time fallback, timeout, retry, provenance, mock provider),
