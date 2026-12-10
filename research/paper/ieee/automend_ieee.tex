@@ -1,0 +1,326 @@
+% AutoMend -- IEEE conference-format DRAFT (IEEEtran, conference mode).
+% STATUS: working draft prepared with AI assistance from the project's code and documents.
+% It contains NO experimental results. Every red box marks content that needs Phase 5 evidence.
+% The researcher and faculty guide must rewrite, verify and approve the text before any
+% submission, and disclose AI assistance as required by the target conference's policy.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_\do.}
+
+\definecolor{todo}{HTML}{B00020}
+\newcommand{\evidence}[1]{\par\smallskip\noindent\fcolorbox{todo}{todo!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\textcolor{todo}{\textbf{[NEEDS EVIDENCE -- Phase 5]}} #1}}\par\smallskip}
+\newcommand{\citeneeded}{\textcolor{todo}{\textbf{[citation needed]}}}
+\newcommand{\authornote}[1]{\textcolor{todo}{\textit{[Authors: #1]}}}
+\newcommand{\pending}{\textcolor{todo}{--}}
+
+\begin{document}
+
+\title{AutoMend: An Explainable Multi-Agent AI Framework for Evidence-Grounded Computer Fault Diagnosis and Intelligent Maintenance Decision Support\\[4pt]
+\large\textcolor{todo}{DRAFT -- not for submission -- contains no experimental results}}
+
+\author{\IEEEauthorblockN{\authornote{Author names}}
+\IEEEauthorblockA{\authornote{Department, Institution}\\
+\authornote{City, Country}\\
+\authornote{email}}
+\and
+\IEEEauthorblockN{\authornote{Faculty guide}}
+\IEEEauthorblockA{\authornote{Department, Institution}\\
+\authornote{City, Country}\\
+\authornote{email}}}
+
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) can explain computer faults in plain language, but they may state causes that the measured system data do not support, which in a maintenance setting can lead to unnecessary part replacement. This paper presents AutoMend, a framework in which specialist agents for hardware, software, performance and network analyse only their own telemetry, and a deterministic Diagnostic Evidence Verification Layer (DEVL) re-checks every claimed fault against 24 explicitly tracked evidence items, including which sensors were unavailable, before any repair is recommended. The system may abstain when evidence is insufficient and escalates safety-relevant findings to a human. We also define AutoMend-PC, a benchmark format that keeps real, controlled and synthetic records strictly separate. \textcolor{todo}{[Results sentence(s) to be written after Phase 5: comparison with rule-based and single-LLM baselines, effect on unsupported claims, and comparison with an LLM-only verifier, each with confidence intervals.]} \textcolor{todo}{[One sentence on the main limitation.]}
+\end{abstract}
+
+\begin{IEEEkeywords}
+fault diagnosis, large language models, multi-agent systems, evidence verification, explainable AI, predictive maintenance
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+
+Personal computers fail in ways that users usually experience as symptoms: the machine is slow, an application crashes, the fan is loud, or the network drops. Diagnosing the cause normally requires reading several measurements together, such as processor and memory utilisation, storage health, temperature and network quality, and deciding which of them actually explains the symptom. LLMs are attractive for this task because they can combine such readings with a user's description and produce a readable explanation. However, LLMs are known to generate content that is not supported by their input~\cite{ji2023hallucination}. In maintenance decision support this failure mode has a direct cost: a confident but unsupported statement such as ``the storage device is failing'' can lead to an unnecessary replacement, while the real cause (for example, a background process saturating the CPU) remains.
+
+LLM-based diagnosis has been studied for incidents in large cloud services~\cite{ahmed2023rca,chen2024rcacopilot}, and several methods have been proposed to detect or reduce unsupported LLM output~\cite{manakul2023selfcheckgpt,dhuliawala2024cove}. \authornote{State the research gap here, supported by a documented systematic literature search. Do not claim that AutoMend is the first framework of its kind unless that search supports it.}
+
+AutoMend addresses single-machine diagnosis with three design choices. First, diagnosis is split across specialist agents, each restricted to the telemetry of its own domain. Second, every finding passes through a deterministic Diagnostic Evidence Verification Layer (DEVL) that does not trust the agents' citations but re-derives support from the measured values using explicit, versioned rules. Third, missing sensor data is represented explicitly, and the system is allowed to abstain with an \emph{insufficient evidence} outcome instead of guessing.
+
+This work is organised around four research questions:
+\begin{itemize}
+\item \textbf{RQ1:} Does decomposing diagnosis across specialist agents change accuracy relative to a single LLM call?
+\item \textbf{RQ2:} Does deterministic evidence verification reduce unsupported diagnostic claims, and at what cost in false rejections and coverage?
+\item \textbf{RQ3:} How does a deterministic verifier compare with an LLM-only verifier?
+\item \textbf{RQ4:} How do provider fallback and missing sensors affect reliability and latency?
+\end{itemize}
+
+The contributions of this paper are:
+\begin{enumerate}
+\item an evidence schema of 24 telemetry items, each carrying an availability flag, with a closed set of ten fault labels and one abstention label;
+\item a deterministic, versioned verification layer with ten rules and six verification outcomes that map to accept, qualify, reject or escalate actions;
+\item a bounded multi-agent protocol (single round, call budget, per-agent timeout, all failures logged) with cloud-to-local provider fallback;
+\item the AutoMend-PC benchmark format with per-record provenance, and an open experiment harness for four methods and four ablations;
+\item \textcolor{todo}{[an empirical evaluation -- to be stated only after Phase 5 results exist].}
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Related Work}
+\authornote{Each paragraph must be rewritten from the authors' own reading of the cited papers. The descriptions below are limited to what the paper titles and venues state.}
+
+\subsection{LLM Agents and Multi-Agent Systems}
+ReAct interleaves reasoning traces with actions in language-model agents~\cite{yao2023react}. AutoGen provides a framework for building LLM applications from multiple conversing agents~\cite{wu2023autogen}, and a broad survey of LLM-based agents is given in~\cite{xi2023agentsurvey}. Multi-agent debate has been studied as a way to improve factuality and reasoning~\cite{du2024debate}. AutoMend deliberately uses a fixed, single-round protocol without agent-to-agent debate so that the number of model calls per scenario is bounded and every run is reproducible from its logs.
+
+\subsection{Hallucination and Verification of LLM Output}
+Hallucination in natural language generation is surveyed in~\cite{ji2023hallucination}. SelfCheckGPT detects hallucination in a zero-resource, black-box setting~\cite{manakul2023selfcheckgpt}, and Chain-of-Verification has the model verify its own draft answer~\cite{dhuliawala2024cove}. These approaches check model output against the model itself. The DEVL instead checks each claim against measured telemetry with explicit rules; an LLM-only verifier is included as an ablation to compare the two styles. \citeneeded{} \authornote{add rule-based and evidence-attribution verification work.}
+
+\subsection{LLMs for IT Operations}
+LLMs have been applied to recommending root causes and mitigation steps for cloud incidents~\cite{ahmed2023rca} and to automatic root cause analysis of cloud incidents~\cite{chen2024rcacopilot}. Both target large service operations rather than a single end-user machine. \citeneeded{} \authornote{add an AIOps survey and end-user troubleshooting work.}
+
+\subsection{Hardware Failure Prediction and Predictive Maintenance}
+Disk replacement prediction from storage health attributes was studied in~\cite{botezatu2016disk}, and machine-learning methods for predictive maintenance are reviewed in~\cite{carvalho2019pdm}. Such approaches typically learn from long histories of measurements. AutoMend works from a single snapshot, and therefore its verifier never allows a physical fault to be reported as more than \emph{suspected}.
+
+\subsection{Explainability}
+Evaluation of interpretability is discussed in~\cite{doshivelez2017interpretable}. In AutoMend, explanations are tied to evidence identifiers that can be checked against the recorded snapshot. \citeneeded{} \authornote{add decision-support and selective-prediction (abstention) literature.}
+
+% ---------------------------------------------------------------
+\section{System Architecture}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{system_architecture.pdf}
+\caption{AutoMend research architecture. All methods receive the same telemetry snapshot and user report; outputs are validated against a common finding schema.}
+\label{fig:arch}
+\end{figure*}
+
+Fig.~\ref{fig:arch} shows the research architecture. It is implemented as a separate package alongside the existing AutoMend application, so that research logic does not change production behaviour.
+
+\subsection{Telemetry and Evidence Schema}
+Collectors read operating-system and hardware counters (psutil, GPUtil, Windows Management Instrumentation and, optionally, LibreHardwareMonitor) and an adapter maps them to a versioned snapshot schema. The snapshot contains 24 evidence items, EV001--EV024 (Table~\ref{tab:evidence}). Each item records its value, unit, source and an \texttt{available} flag. Unavailable items are never imputed; they are passed to the agents and to the verifier as missing.
+
+\begin{table}[t]
+\caption{Evidence items in the snapshot schema (v1.0)}
+\label{tab:evidence}
+\centering
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+ID & Metric & Source \\
+\midrule
+EV001--002 & CPU utilisation, frequency & psutil \\
+EV003 & CPU temperature & LibreHardwareMonitor (opt.) \\
+EV004--005 & Memory, swap utilisation & psutil \\
+EV006 & Max.\ partition usage & psutil \\
+EV007--008 & Storage status, SMART warning & WMI \\
+EV009 & Disk busy & psutil (approx.\ on Windows) \\
+EV010--011 & GPU utilisation, temperature & GPUtil \\
+EV012--015 & Network errors/drops in/out & psutil (since boot) \\
+EV016--018 & Latency, packet loss, DNS & TCP/DNS probe (opt-in) \\
+EV019--022 & Top process CPU/memory and names & psutil \\
+EV023--024 & OS error, app-crash events (24 h) & Windows event log \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Label Set}
+Every method predicts one of ten ground-truth labels: \emph{normal}, CPU saturation, memory pressure, disk I/O bottleneck, storage health warning, GPU abnormality, thermal anomaly, application crash, background process overload and network connectivity. A method may also abstain with \emph{insufficient evidence}. Each finding additionally states a severity and a finding type (normal, observed abnormality, suspected fault, confirmed fault, insufficient information), which separates an observed abnormal reading from a claim of physical failure.
+
+\subsection{Specialist Agents}
+Four specialist agents receive only the metrics of their domain: \emph{hardware} (storage, GPU, temperature), \emph{software} (processes, OS events), \emph{performance} (CPU, memory, disk I/O, partition usage) and \emph{network}. Each agent must return a JSON finding containing a label, severity, finding type, the identifiers of the evidence it relies on, and an explanation. Output that does not parse against the schema is recorded as invalid and is never repaired silently. The agents are implemented in plain Python on a shared provider layer rather than with an external agent framework, to keep the protocol small and auditable.
+
+\subsection{Orchestration Protocol}
+The orchestrator (Fig.~\ref{fig:orch}) validates the snapshot, selects agents whose metrics are available or whose domain is mentioned in the user report, and runs each selected agent at most once, subject to a per-agent timeout and a global call budget. There is a single round and no agent-to-agent conversation. Every agent run, including timeouts, errors and invalid output, is logged. Abnormal findings are ranked by severity and then by the number of available evidence items they cite, and disagreements between agents are recorded as conflicts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{agent_coordination_workflow.pdf}
+\caption{Bounded agent coordination workflow (methods C and D).}
+\label{fig:orch}
+\end{figure}
+
+\subsection{Providers and Safety}
+LLM calls go through a provider layer that tries a cloud model first and falls back to a local model served through an OpenAI-compatible interface when the cloud call fails at run time. Calls have a timeout and bounded retries with back-off, and secrets are redacted from logs. A recommendation agent receives only findings accepted or qualified by the verifier. Potentially destructive repair commands are never executed automatically; they are presented for human confirmation.
+
+% ---------------------------------------------------------------
+\section{Diagnostic Evidence Verification Layer}
+
+The DEVL (Fig.~\ref{fig:devl}) treats every agent claim as untrusted. For each claim it applies ten rules (Table~\ref{tab:rules}) using a versioned threshold configuration, and assigns one of six outcomes (Table~\ref{tab:status}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{devl_workflow.pdf}
+\caption{Per-claim checks in the deterministic DEVL.}
+\label{fig:devl}
+\end{figure}
+
+\begin{table}[t]
+\caption{DEVL rules (version devl-det-1.0)}
+\label{tab:rules}
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Rule & Condition checked \\
+\midrule
+R1 & cited evidence ID does not exist in the snapshot \\
+R2 & cited evidence is unavailable \\
+R3 & cited evidence is not relevant to the claimed label \\
+R4 & no required metric for the label is available \\
+R5 & support predicate for the label is met \\
+R6 & normal predicate for the label is met (contradiction) \\
+R7 & physical-fault label cited with utilisation metrics only \\
+R8 & safety escalation (critical condition or data-loss risk) \\
+R9 & \emph{normal} claim contradicted by a supported fault label \\
+R10 & \emph{confirmed} fault not establishable from one snapshot; downgraded to \emph{suspected} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Verification outcomes and actions}
+\label{tab:status}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.5cm}l@{}}
+\toprule
+Outcome & Condition & Action \\
+\midrule
+CONTRADICTED & normal / contradiction predicate met & reject \\
+UNSUPPORTED & support predicate not met & reject \\
+INSUFFICIENT\_\-EVIDENCE & required metrics unavailable & qualify \\
+PARTIALLY\_\-VERIFIED & support met, some citations invalid or irrelevant & qualify \\
+VERIFIED & support met, all citations valid & accept \\
+HUMAN\_REVIEW\_\-REQUIRED & critical severity or safety risk (overrides) & escalate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A finding takes the worst outcome among its claims, in the order CONTRADICTED $>$ UNSUPPORTED $>$ INSUFFICIENT\_EVIDENCE $>$ PARTIALLY\_VERIFIED $>$ VERIFIED, with HUMAN\_REVIEW\_REQUIRED overriding all others. After verification, the final label is recomputed from accepted and qualified findings; if every abnormal finding is rejected and the normal check does not pass, the output is \emph{insufficient evidence}. Uncertainty is reported on an ordinal scale (low, medium, high) derived from the number of available supporting metrics and the margin to the threshold; it is not a probability.
+
+\textit{Example.} Suppose CPU utilisation is 95\%, memory utilisation is 91\%, the storage device reports status OK and no SMART warning, and an agent claims that the storage device is failing while citing the CPU metric. The citation is irrelevant (R3), the support predicate is not met, and the normal predicate for storage health is met (R6), so the claim is CONTRADICTED and rejected. If the SMART reading were unavailable, the claim would instead be UNSUPPORTED. In both cases the revised recommendation is to investigate CPU and memory use before any hardware replacement.
+
+\textit{Thresholds.} The current thresholds (version thresholds-1.0; for example, CPU saturation is supported at $\geq$90\% utilisation and treated as normal below 70\%) are provisional engineering defaults. \authornote{Give a documented source for each threshold, or report them explicitly as provisional.} \citeneeded
+
+% ---------------------------------------------------------------
+\section{The AutoMend-PC Benchmark}
+
+\subsection{Data Sources}
+AutoMend-PC separates three kinds of records, and the source is stored with every record: \emph{real} records collected from consenting users' machines without intervention; \emph{controlled} records captured during bounded stress tests (CPU worker processes, memory allocation capped to leave at least 1\,GB free, temporary-file disk I/O of at most 1\,GB, at most 120\,s); and \emph{synthetic} records produced by a seeded generator. Snapshots exclude full process lists, network addresses and hardware serial numbers.
+
+\subsection{Current Version}
+Version 0.1.0 contains 90 synthetic records only, nine per class, generated with a fixed seed so that the build is byte-identical on every run (Fig.~\ref{fig:dist}). For each class the generator creates clean, missing-sensor and misleading-report variants (for \emph{normal}: clean, borderline and misleading-report). Records are split into training, development and test sets of 30 each using a grouped, stratified split. Synthetic values are not hardware observations and are not reported as such.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{class_distribution_v0.1.0.pdf}
+\caption{Class distribution of AutoMend-PC v0.1.0 (synthetic records only).}
+\label{fig:dist}
+\end{figure}
+
+\evidence{Real and controlled records, the procedure for expert labelling, the number of annotators and their agreement (e.g., Cohen's $\kappa$) must be reported here once collected.}
+
+% ---------------------------------------------------------------
+\section{Experimental Setup}
+
+\subsection{Methods and Ablations}
+Table~\ref{tab:methods} lists the compared methods. All methods receive the same snapshot and user report; LLM-based methods use the same provider chain, temperature 0 and token limit.
+
+\begin{table}[t]
+\caption{Methods and ablations}
+\label{tab:methods}
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+ID & Description \\
+\midrule
+A & Deterministic rule engine (thresholds-1.0) \\
+B & Single LLM call over all metrics \\
+C & Specialist agents, no verification (Ablation 1) \\
+D & AutoMend: specialist agents + deterministic DEVL (Ablation 2: D vs.\ C) \\
+ABL3 & D with an LLM-only verifier in place of the DEVL \\
+ABL4 & D with cloud-to-local fallback vs.\ cloud only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+Diagnostic metrics are accuracy, per-class precision and recall, macro- and weighted-F1, coverage (share of non-abstaining, non-failed predictions) and severity accuracy. Failed and abstaining predictions count as incorrect. Claim-level metrics are the evidence grounding rate, unsupported output rate, unsupported-claim rejection rate, false rejection rate and verification coverage. Operational metrics are success rate, human escalation rate, unnecessary replacement rate and wall-clock latency per scenario. Repair-cost error is not computable because the benchmark has no ground-truth repair costs, and it is not reported.
+
+\subsection{Statistical Analysis}
+Final comparisons use the held-out test split only. Accuracy is reported with Wilson 95\% intervals; differences in accuracy and macro-F1 use paired bootstrap intervals (2{,}000 seeded resamples). Paired correctness is compared with the exact McNemar test and paired latency with the Wilcoxon signed-rank test, with rank-biserial correlation as effect size. P-values are unadjusted, and results are labelled exploratory when $n<30$ or there are fewer than ten discordant pairs. \citeneeded
+
+\evidence{Model names and versions, date of API calls, local model and quantisation, and hardware used for the runs.}
+
+% ---------------------------------------------------------------
+\section{Results}
+
+\evidence{This section is intentionally empty. No experiment on real or controlled data has been run. Every number must come from a stored run in \texttt{research/results/} and cite its run identifier. Runs with the mock provider are pipeline tests and must never be reported.}
+
+\begin{table}[t]
+\caption{Main comparison on the test split \textcolor{todo}{(placeholder)}}
+\label{tab:main}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Accuracy [95\% CI] & Macro-F1 & Coverage & Unsupp.\ output \\
+\midrule
+A & \pending & \pending & \pending & \pending \\
+B & \pending & \pending & \pending & \pending \\
+C & \pending & \pending & \pending & \pending \\
+D & \pending & \pending & \pending & \pending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diagnostic Performance (RQ1)}
+\evidence{Table~\ref{tab:main}; per-class results and confusion matrices.}
+\subsection{Evidence Grounding (RQ2)}
+\evidence{Grounding, unsupported-claim rejection and false rejection rates for C vs.\ D, with McNemar test.}
+\subsection{Deterministic vs.\ LLM Verifier (RQ3)}
+\evidence{ABL3 vs.\ D.}
+\subsection{Reliability and Latency (RQ4)}
+\evidence{ABL4; success rate, fallback count, latency with Wilcoxon test; missing-sensor variants.}
+
+% ---------------------------------------------------------------
+\section{Discussion}
+\evidence{Interpret only the measured results, including any cases where verification reduced coverage or accuracy.}
+
+% ---------------------------------------------------------------
+\section{Limitations and Threats to Validity}
+
+\textit{Synthetic data.} The current benchmark is synthetic, and its labels use the same cut-offs as the rule engine and the verifier. Method A is therefore correct on it by construction, and claim-level metrics on synthetic data are not independent of the DEVL. Independent expert labels on real and controlled records are required.
+
+\textit{Thresholds and snapshots.} Thresholds are provisional. All rules evaluate a single snapshot, so sustained or intermittent conditions and wear-related failures cannot be established; physical faults are capped at \emph{suspected}.
+
+\textit{Sensors and platform.} CPU temperature requires an optional sensor library, SMART status requires administrator rights, disk busy time is approximated on Windows and network error counters are cumulative since boot. Missing items are flagged rather than imputed, which lowers coverage. Collectors target Windows and run on the host that executes the backend, so the prototype diagnoses one local machine.
+
+\textit{Scale and models.} The test split has 30 scenarios (three per class), so per-class results are exploratory. Cloud model outputs and versions can change over time. The closed label set cannot name faults outside its ten classes, and repair-price data in the prototype is unverified and illustrative only.
+
+\textit{Literature.} The related-work section is based on a small verified set of references, not a systematic review.
+
+% ---------------------------------------------------------------
+\section{Ethics, Safety and Privacy}
+AutoMend does not execute repair commands automatically. Real telemetry is collected only with consent, and identifying fields (full process lists, network addresses, serial numbers) are excluded from stored snapshots.
+
+% ---------------------------------------------------------------
+\section{Conclusion and Future Work}
+\evidence{Conclusions depend on the results.}
+Planned extensions that do not depend on the results are multi-snapshot (temporal) evidence, so that the verifier can move beyond suspected faults; documented sources for each threshold; a larger real benchmark with multiple annotators; and a user study of whether evidence-linked explanations help maintenance decisions.
+
+\section*{Acknowledgment}
+\authornote{Acknowledgements, and an AI-use disclosure worded as the target conference requires.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{automend_refs}
+
+\end{document}
