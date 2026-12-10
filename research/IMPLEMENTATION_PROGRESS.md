@@ -118,3 +118,9 @@ Ablation 3 and figure scripts are done.
 Phase 3: research-side collectors for missing metrics, rule engine (Method A), deterministic DEVL with
 threshold config, hardened provider wrapper (call-time fallback, timeout, retry, provenance, mock provider),
 then the four specialist agents and the bounded orchestrator.
+
+## Paper scaffold (2026-12-10)
+- Added `research/paper/` (README, outline, manuscript_draft, abstract_draft, methodology_notes, results_notes placeholder, limitations) and `research/literature/` (literature_review.md, literature_matrix.csv, references.bib).
+- 12 references, each checked online on 2026-12-10; 9 peer-reviewed, 3 preprints. Some DOIs/pages marked TODO-verify. Papers were located and verified, not read in full: their findings are not summarised.
+- Results, Discussion and Conclusion are placeholders awaiting Phase 5. No numbers were written.
+- The scaffold is not a manuscript: the researcher and guide must write and approve the final text per the conference AI-use policy.
