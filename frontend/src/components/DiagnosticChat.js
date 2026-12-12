@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './DiagnosticChat.css';
 import ConversationHistory from './ConversationHistory';
 import MCPTaskDisplay from './MCPTaskDisplay';
+import { API_BASE_URL } from '../config';
 
 const DiagnosticChat = () => {
   const navigate = useNavigate();
@@ -13,7 +14,12 @@ const DiagnosticChat = () => {
   const messagesEndRef = useRef(null);
   const [processingTime, setProcessingTime] = useState(0);
   const [currentConversationId, setCurrentConversationId] = useState(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+  const [copiedIndex, setCopiedIndex] = useState(null);
+  // Refs avoid stale state inside async saves (prevents duplicate conversations)
+  const conversationIdRef = useRef(null);
+  const isSavingRef = useRef(false);
+  const skipNextSaveRef = useRef(false);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -34,40 +40,51 @@ const DiagnosticChat = () => {
     };
   }, [isLoading]);
 
-  // Auto-save conversation whenever messages change
+  // Auto-save conversation whenever a new message is added
   useEffect(() => {
-    if (messages.length > 0 && !isLoading && !isSaving) {
+    if (skipNextSaveRef.current) {
+      // Messages were just loaded from the server - nothing new to save
+      skipNextSaveRef.current = false;
+      return;
+    }
+    if (messages.length > 0 && !isLoading && !isSavingRef.current) {
       saveConversation();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, isLoading]);
 
   const saveConversation = async () => {
     if (messages.length === 0) return;
 
-    setIsSaving(true);
+    isSavingRef.current = true;
     try {
-      const response = await fetch('http://localhost:8000/api/conversations/save-bulk/', {
+      const response = await fetch(`${API_BASE_URL}/api/conversations/save-bulk/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          conversation_id: currentConversationId,
+          conversation_id: conversationIdRef.current,
           messages: messages
         })
       });
 
       const data = await response.json();
       
-      if (data.success && !currentConversationId) {
-        // Set the conversation ID for future saves
-        setCurrentConversationId(data.conversation.id);
+      if (data.success) {
+        if (!conversationIdRef.current) {
+          // Remember the ID so later saves update this conversation
+          conversationIdRef.current = data.conversation.id;
+          setCurrentConversationId(data.conversation.id);
+        }
+        // Let the sidebar show the new/updated conversation
+        setHistoryRefreshKey(key => key + 1);
       }
     } catch (err) {
       console.error('Error saving conversation:', err);
       // Fail silently - don't interrupt user experience
     } finally {
-      setIsSaving(false);
+      isSavingRef.current = false;
     }
   };
 
@@ -75,13 +92,14 @@ const DiagnosticChat = () => {
     if (!conversationId) {
       // Start new conversation
       setMessages([]);
+      conversationIdRef.current = null;
       setCurrentConversationId(null);
       setError(null);
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:8000/api/conversations/${conversationId}/`);
+      const response = await fetch(`${API_BASE_URL}/api/conversations/${conversationId}/`);
       const data = await response.json();
       
       if (data.success) {
@@ -96,6 +114,8 @@ const DiagnosticChat = () => {
           repairCostEstimate: msg.repair_cost_estimate || null
         }));
         
+        skipNextSaveRef.current = true;
+        conversationIdRef.current = conversationId;
         setMessages(loadedMessages);
         setCurrentConversationId(conversationId);
         setError(null);
@@ -130,15 +150,14 @@ const DiagnosticChat = () => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 600000); // 600 second (10 minute) timeout for reasoning models
 
-      const response = await fetch('http://localhost:8000/api/predict/', {
+      const response = await fetch(`${API_BASE_URL}/api/predict/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          input_text: inputText,
-          // Optional: Add telemetry data if available
-          // telemetry_data: { ... }
+          input_text: userMessage.content,
+          generate_report: true,
         }),
         signal: controller.signal
       });
@@ -159,7 +178,9 @@ const DiagnosticChat = () => {
           mcpExecution: data.mcp_execution, // Add MCP execution results
           isHardwareIssue: data.is_hardware_issue, // Hardware issue flag
           hardwareIssueDetails: data.hardware_issue_details, // Hardware navigation options
-          repairCostEstimate: data.repair_cost_estimate || null // Estimated repair pricing
+          repairCostEstimate: data.repair_cost_estimate || null, // Estimated repair pricing
+          aiProvider: data.ai_provider,
+          reportUrl: data.reports?.json?.download_url || null
         };
         
         setMessages(prev => [...prev, aiMessage]);
@@ -173,7 +194,7 @@ const DiagnosticChat = () => {
       if (err.name === 'AbortError') {
         setError('Request timed out after 10 minutes. The reasoning model is taking unusually long. This could mean: 1) The model is processing a very complex query, 2) The model server is overloaded. Please try: 1) A simpler question, 2) Restarting the model server, 3) Checking server logs for errors.');
       } else if (err.message === 'Failed to fetch') {
-        setError('❌ Could not connect to the backend server. Please ensure: 1) Backend is running at http://localhost:8000, 2) No firewall blocking the connection, 3) Check terminal for backend errors.');
+        setError(`❌ Could not connect to the backend server. Please ensure: 1) Backend is running at ${API_BASE_URL}, 2) No firewall blocking the connection, 3) Check terminal for backend errors.`);
       } else {
         setError(`❌ Error: ${err.message}`);
       }
@@ -240,8 +261,8 @@ const DiagnosticChat = () => {
       return parts.length > 0 ? parts : text;
     };
 
-    // Convert markdown-style formatting to HTML
-    return cleanContent
+    // Convert markdown-style formatting to HTML, then wrap consecutive <li> in lists
+    const elements = cleanContent
       .split('\n')
       .map((line, index) => {
         // Handle headers
@@ -259,12 +280,12 @@ const DiagnosticChat = () => {
           const bulletText = line.trim().startsWith('* ') 
             ? line.trim().substring(2) 
             : line.trim().substring(2);
-          return <li key={index}>{parseInlineFormatting(bulletText)}</li>;
+          return <li key={index} data-list="ul">{parseInlineFormatting(bulletText)}</li>;
         }
         // Handle numbered lists
         if (/^\d+\.\s/.test(line.trim())) {
           const listText = line.trim().replace(/^\d+\.\s/, '');
-          return <li key={index}>{parseInlineFormatting(listText)}</li>;
+          return <li key={index} data-list="ol">{parseInlineFormatting(listText)}</li>;
         }
         // Regular paragraph
         if (line.trim()) {
@@ -272,6 +293,41 @@ const DiagnosticChat = () => {
         }
         return <br key={index} />;
       });
+
+    const grouped = [];
+    let currentList = null;
+    elements.forEach((el) => {
+      const listType = el.type === 'li' ? el.props['data-list'] : null;
+      if (listType) {
+        if (!currentList || currentList.type !== listType) {
+          currentList = { type: listType, items: [], key: `list-${el.key}` };
+          grouped.push(currentList);
+        }
+        currentList.items.push(el);
+      } else {
+        currentList = null;
+        grouped.push(el);
+      }
+    });
+    return grouped.map((item) =>
+      item.items
+        ? React.createElement(item.type, { key: item.key }, item.items)
+        : item
+    );
+  };
+
+  const formatINR = (value) =>
+    typeof value === 'number' ? `₹${value.toLocaleString('en-IN')}` : value;
+
+  const copyMessage = async (content, index) => {
+    const text = content.replace(/<MCP_TASKS>[\s\S]*?<\/MCP_TASKS>/gi, '').trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedIndex(index);
+      setTimeout(() => setCopiedIndex(null), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
   };
 
   return (
@@ -280,6 +336,7 @@ const DiagnosticChat = () => {
       <ConversationHistory 
         onSelectConversation={loadConversation}
         currentConversationId={currentConversationId}
+        refreshKey={historyRefreshKey}
       />
       
       <div className="chat-container">
@@ -382,7 +439,7 @@ const DiagnosticChat = () => {
                     <h4>Estimated Repair Cost</h4>
                   </div>
                   <p className="repair-cost-range">
-                    {msg.repairCostEstimate.estimated_min} - {msg.repairCostEstimate.estimated_max} {msg.repairCostEstimate.currency}
+                    {formatINR(msg.repairCostEstimate.estimated_min)} – {formatINR(msg.repairCostEstimate.estimated_max)}
                   </p>
                   {msg.repairCostEstimate.reason && (
                     <p className="repair-cost-reason">{msg.repairCostEstimate.reason}</p>
@@ -393,6 +450,21 @@ const DiagnosticChat = () => {
                 </div>
               )}
               
+              {/* Message actions: provider, copy, report download */}
+              {msg.type === 'assistant' && (
+                <div className="message-actions">
+                  {msg.aiProvider && <span className="provider-tag">via {msg.aiProvider}</span>}
+                  <button type="button" className="message-action-btn" onClick={() => copyMessage(msg.content, index)}>
+                    {copiedIndex === index ? '✓ Copied' : '📋 Copy'}
+                  </button>
+                  {msg.reportUrl && (
+                    <a className="message-action-btn" href={`${API_BASE_URL}${msg.reportUrl}`} download>
+                      📄 Download report
+                    </a>
+                  )}
+                </div>
+              )}
+
               {/* Display MCP Task Execution Results */}
               {msg.mcpExecution && msg.mcpExecution.executed && (
                 <MCPTaskDisplay mcpExecution={msg.mcpExecution} />

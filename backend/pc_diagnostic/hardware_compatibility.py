@@ -3,12 +3,15 @@ Hardware Compatibility Checker Module
 Detects detailed hardware specifications and checks upgrade compatibility
 """
 
+import logging
 import platform
 import subprocess
 import json
 import re
 from typing import Dict, Any, Optional, List
 import psutil
+
+logger = logging.getLogger(__name__)
 
 class HardwareCompatibilityChecker:
     """Comprehensive hardware detection and compatibility checking"""
@@ -93,8 +96,7 @@ class HardwareCompatibilityChecker:
                                 cpu_info['base_clock_ghz'] = round(int(mhz) / 1000, 2)
                                 
             except Exception as e:
-                print(f"Error getting CPU details: {str(e)}")
-        
+                logger.warning(f"Error getting CPU details: {str(e)}")
         return cpu_info
     
     def _detect_intel_socket(self, cpu_name: str) -> Optional[str]:
@@ -180,8 +182,7 @@ class HardwareCompatibilityChecker:
                             mb_info['bios_version'] = line.split('=')[1].strip()
                             
             except Exception as e:
-                print(f"Error getting motherboard details: {str(e)}")
-        
+                logger.warning(f"Error getting motherboard details: {str(e)}")
         return mb_info
     
     def _get_ram_details(self) -> Dict[str, Any]:
@@ -260,8 +261,7 @@ class HardwareCompatibilityChecker:
                             break
                             
             except Exception as e:
-                print(f"Error getting RAM details: {str(e)}")
-        
+                logger.warning(f"Error getting RAM details: {str(e)}")
         return ram_info
     
     def _get_gpu_details(self) -> List[Dict[str, Any]]:
@@ -321,8 +321,7 @@ class HardwareCompatibilityChecker:
                         gpus.append(gpu_data)
                         
             except Exception as e:
-                print(f"Error getting GPU details: {str(e)}")
-        
+                logger.warning(f"Error getting GPU details: {str(e)}")
         return gpus if gpus else [{'model': 'Integrated Graphics', 'manufacturer': 'Unknown'}]
     
     def _get_storage_details(self) -> List[Dict[str, Any]]:
@@ -393,8 +392,7 @@ class HardwareCompatibilityChecker:
                         storage_devices.append(disk_data)
                         
             except Exception as e:
-                print(f"Error getting physical disk details: {str(e)}")
-        
+                logger.warning(f"Error getting physical disk details: {str(e)}")
         return storage_devices
     
     def _get_os_details(self) -> Dict[str, Any]:

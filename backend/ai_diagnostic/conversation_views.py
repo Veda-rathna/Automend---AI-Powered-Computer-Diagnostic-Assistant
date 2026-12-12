@@ -1,7 +1,12 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import Conversation, Message, ConversationMetadata
 from .serializers import (
     ConversationSerializer, 
@@ -9,6 +14,31 @@ from .serializers import (
     MessageSerializer
 )
 import re
+
+VALID_MESSAGE_TYPES = {choice for choice, _ in Message.MESSAGE_TYPE_CHOICES}
+MAX_PAGE_SIZE = 200
+
+
+def _metadata_for(conversation):
+    """Return the conversation's metadata row, creating it if missing (e.g. admin-created rows)."""
+    metadata, _ = ConversationMetadata.objects.get_or_create(conversation=conversation)
+    return metadata
+
+
+def _parse_timestamp(value):
+    """Accept ISO strings from the frontend; fall back to now() for missing/invalid values."""
+    if not value:
+        return timezone.now()
+    parsed = parse_datetime(str(value))
+    if parsed is None:
+        return timezone.now()
+    if timezone.is_naive(parsed):
+        parsed = timezone.make_aware(parsed)
+    return parsed
+
+
+def _not_found():
+    return Response({'success': False, 'error': 'Conversation not found'}, status=status.HTTP_404_NOT_FOUND)
 
 
 def generate_conversation_title(first_message_content):
@@ -39,8 +69,12 @@ def list_conversations(request):
     try:
         # Get query parameters
         is_archived = request.GET.get('archived', 'false').lower() == 'true'
-        limit = int(request.GET.get('limit', 50))
-        offset = int(request.GET.get('offset', 0))
+        try:
+            limit = max(1, min(int(request.GET.get('limit', 50)), MAX_PAGE_SIZE))
+            offset = max(0, int(request.GET.get('offset', 0)))
+        except ValueError:
+            return Response({'success': False, 'error': 'limit and offset must be integers'},
+                            status=status.HTTP_400_BAD_REQUEST)
         
         # Query conversations
         conversations = Conversation.objects.filter(is_archived=is_archived)
@@ -81,6 +115,8 @@ def get_conversation(request, conversation_id):
             'conversation': serializer.data
         })
         
+    except Http404:
+        return _not_found()
     except Exception as e:
         return Response({
             'success': False,
@@ -165,6 +201,11 @@ def add_message(request, conversation_id):
                 'success': False,
                 'error': 'Message content is required'
             }, status=status.HTTP_400_BAD_REQUEST)
+        if message_type not in VALID_MESSAGE_TYPES:
+            return Response({
+                'success': False,
+                'error': f'message_type must be one of {sorted(VALID_MESSAGE_TYPES)}'
+            }, status=status.HTTP_400_BAD_REQUEST)
         
         # Create message
         message = Message.objects.create(
@@ -184,7 +225,7 @@ def add_message(request, conversation_id):
                 conversation.save()
         
         # Update metadata
-        metadata = conversation.metadata
+        metadata = _metadata_for(conversation)
         metadata.total_messages = conversation.messages.count()
         if message.tokens_used:
             metadata.total_tokens += message.tokens_used
@@ -197,6 +238,8 @@ def add_message(request, conversation_id):
             'message': serializer.data
         }, status=status.HTTP_201_CREATED)
         
+    except Http404:
+        return _not_found()
     except Exception as e:
         return Response({
             'success': False,
@@ -224,13 +267,13 @@ def update_conversation(request, conversation_id):
             conversation.title = request.data['title']
         
         if 'is_archived' in request.data:
-            conversation.is_archived = request.data['is_archived']
+            conversation.is_archived = str(request.data['is_archived']).lower() in ('true', '1')
         
         conversation.save()
         
         # Update metadata
         if 'resolution_status' in request.data:
-            metadata = conversation.metadata
+            metadata = _metadata_for(conversation)
             metadata.resolution_status = request.data['resolution_status']
             metadata.save()
         
@@ -241,6 +284,8 @@ def update_conversation(request, conversation_id):
             'conversation': serializer.data
         })
         
+    except Http404:
+        return _not_found()
     except Exception as e:
         return Response({
             'success': False,
@@ -262,6 +307,8 @@ def delete_conversation(request, conversation_id):
             'message': 'Conversation deleted successfully'
         })
         
+    except Http404:
+        return _not_found()
     except Exception as e:
         return Response({
             'success': False,
@@ -301,51 +348,51 @@ def save_conversation_bulk(request):
                 'error': 'No messages provided'
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        # Get or create conversation
-        if conversation_id:
-            try:
-                conversation = Conversation.objects.get(id=conversation_id)
-                # Clear existing messages for fresh save
-                conversation.messages.all().delete()
-            except Conversation.DoesNotExist:
-                conversation = Conversation.objects.create(title=title)
-                ConversationMetadata.objects.create(conversation=conversation)
-        else:
-            conversation = Conversation.objects.create(title=title)
-            ConversationMetadata.objects.create(conversation=conversation)
-        
-        # Create messages
-        total_tokens = 0
-        for msg_data in messages_data:
-            tokens = 0
-            if msg_data.get('usage'):
-                tokens = msg_data['usage'].get('total_tokens', 0)
+        with transaction.atomic():
+            conversation = None
+            if conversation_id:
+                try:
+                    conversation = Conversation.objects.get(id=conversation_id)
+                    # Replace existing messages with the client's full copy
+                    conversation.messages.all().delete()
+                except (Conversation.DoesNotExist, ValueError, DjangoValidationError):
+                    conversation = None
+            if conversation is None:
+                conversation = Conversation.objects.create(title=title or 'New Conversation')
+
+            total_tokens = 0
+            for msg_data in messages_data:
+                if not isinstance(msg_data, dict):
+                    continue
+                usage = msg_data.get('usage') or {}
+                tokens = usage.get('total_tokens') or 0 if isinstance(usage, dict) else 0
                 total_tokens += tokens
-            
-            Message.objects.create(
-                conversation=conversation,
-                message_type=msg_data.get('type', 'user'),
-                content=msg_data.get('content', ''),
-                timestamp=msg_data.get('timestamp'),
-                model_name=msg_data.get('model'),
-                finish_reason=msg_data.get('finishReason'),
-                tokens_used=tokens,
-                session_id=msg_data.get('session_id')
-            )
-        
-        # Update conversation title from first user message if default title
-        if conversation.title == 'New Conversation':
-            first_user_msg = next((m for m in messages_data if m.get('type') == 'user'), None)
-            if first_user_msg:
-                conversation.title = generate_conversation_title(first_user_msg.get('content', ''))
-                conversation.save()
-        
-        # Update metadata
-        metadata = conversation.metadata
-        metadata.total_messages = len(messages_data)
-        metadata.total_tokens = total_tokens
-        metadata.save()
-        
+                message_type = msg_data.get('type', 'user')
+                Message.objects.create(
+                    conversation=conversation,
+                    message_type=message_type if message_type in VALID_MESSAGE_TYPES else 'user',
+                    content=msg_data.get('content') or '',
+                    timestamp=_parse_timestamp(msg_data.get('timestamp')),
+                    model_name=msg_data.get('model'),
+                    finish_reason=msg_data.get('finishReason'),
+                    tokens_used=tokens,
+                    session_id=msg_data.get('session_id')
+                )
+
+            # Title from the first user message when no custom title was given
+            if conversation.title == 'New Conversation':
+                first_user_msg = next(
+                    (m for m in messages_data if isinstance(m, dict) and m.get('type') == 'user'), None
+                )
+                if first_user_msg:
+                    conversation.title = generate_conversation_title(first_user_msg.get('content', ''))
+            conversation.save()  # also bumps updated_at so the history list re-orders
+
+            metadata = _metadata_for(conversation)
+            metadata.total_messages = conversation.messages.count()
+            metadata.total_tokens = total_tokens
+            metadata.save()
+
         serializer = ConversationSerializer(conversation)
         
         return Response({

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './ConversationHistory.css';
+import { API_BASE_URL } from '../config';
 
-const ConversationHistory = ({ onSelectConversation, currentConversationId }) => {
+const ConversationHistory = ({ onSelectConversation, currentConversationId, refreshKey = 0 }) => {
   const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -9,14 +10,15 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId }) =>
 
   useEffect(() => {
     loadConversations();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey]);
 
   const loadConversations = async () => {
     setIsLoading(true);
     setError(null);
     
     try {
-      const response = await fetch('http://localhost:8000/api/conversations/');
+      const response = await fetch(`${API_BASE_URL}/api/conversations/`);
       const data = await response.json();
       
       if (data.success) {
@@ -41,7 +43,7 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId }) =>
     
     try {
       const response = await fetch(
-        `http://localhost:8000/api/conversations/${conversationId}/delete/`,
+        `${API_BASE_URL}/api/conversations/${conversationId}/delete/`,
         { method: 'DELETE' }
       );
       

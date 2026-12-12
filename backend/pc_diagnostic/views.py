@@ -1,24 +1,22 @@
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from rest_framework.parsers import MultiPartParser, FormParser
 from django.conf import settings
-from django.http import FileResponse, Http404
-from typing import Dict, List, Any
+from django.http import FileResponse
+from django.utils.text import get_valid_filename
+from typing import Dict, List, Any, Optional
 import random
-import requests
 import os
 import uuid
 import json
+import logging
 import platform
+import time
 from datetime import datetime
 import csv
 import math
-import urllib3
 import re
-
-# Disable SSL warnings for cloudflare tunnels
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Import hardware monitoring modules
 from .hardware_monitor import HardwareMonitor
@@ -27,7 +25,9 @@ from .hardware_hash import HardwareHashProtection
 from .hardware_compatibility import HardwareCompatibilityChecker
 
 # Import LLM provider factory
-from .llm.factory import get_llm_provider
+from .llm.factory import get_llm_provider, get_provider_info
+
+logger = logging.getLogger(__name__)
 
 # Initialize hardware monitor and report generator
 hardware_monitor = HardwareMonitor()
@@ -35,11 +35,81 @@ hardware_compatibility = HardwareCompatibilityChecker()
 report_generator = ReportGenerator()
 hardware_hash_protection = HardwareHashProtection()
 
-# Local LLM API Configuration (kept for backward compatibility)
-# Using Cloudflare tunnel for http://localhost:8888
-LLM_API_BASE = "http://127.0.0.1:1234"
-# Model ID - llama.cpp server auto-detects the loaded model, so we can use a simple identifier
-LLM_MODEL_ID = "reasoning-llama-3.1-cot-re1-nmt-v2-orpo-i1"
+APP_VERSION = '2.2.0'
+_STARTED_AT = time.time()
+
+
+def _safe_child_path(directory, filename: str) -> Optional[str]:
+    """
+    Resolve ``filename`` inside ``directory``; return None if it would escape the
+    directory (path traversal) or does not exist.
+    """
+    base = os.path.realpath(directory)
+    candidate = os.path.realpath(os.path.join(base, os.path.basename(filename)))
+    if os.path.dirname(candidate) != base or not os.path.isfile(candidate):
+        return None
+    return candidate
+
+
+def _not_found(message: str) -> Response:
+    return Response({'success': False, 'error': message}, status=status.HTTP_404_NOT_FOUND)
+
+
+# Offline (no-LLM) troubleshooting playbook: (keywords, steps)
+OFFLINE_RECOMMENDATIONS = [
+    (('blue screen', 'bsod', 'crash', 'restart', 'reboot'), [
+        "**Note the Stop Code**: Write down the error code shown on the blue screen (e.g. MEMORY_MANAGEMENT)",
+        "**Undo Recent Changes**: Uninstall recently added drivers, updates or software",
+        "**Check System Files**: Run `sfc /scannow` and `DISM /Online /Cleanup-Image /RestoreHealth` as administrator",
+        "**Test Memory**: Run Windows Memory Diagnostic (`mdsched.exe`)",
+    ]),
+    (('screen', 'display', 'flicker', 'monitor', 'lines'), [
+        "**Update Graphics Drivers**: Check Device Manager for display adapter updates",
+        "**Check Cable Connections**: Ensure monitor cables are securely connected",
+        "**Adjust Refresh Rate**: Try lowering the display refresh rate",
+        "**Test Different Monitor**: Connect to another display to isolate the issue",
+    ]),
+    (('slow', 'performance', 'lag', 'freeze', 'hang'), [
+        "**Disk Cleanup**: Run Disk Cleanup and remove temporary files",
+        "**Startup Programs**: Disable unnecessary startup programs in Task Manager",
+        "**Malware Scan**: Run a full system antivirus scan",
+    ]),
+    (('wifi', 'internet', 'network', 'ethernet', 'connection'), [
+        "**Restart Network Equipment**: Power-cycle your router/modem for 30 seconds",
+        "**Reset Network Stack**: Run `ipconfig /flushdns` and `netsh winsock reset`, then restart",
+        "**Update Network Driver**: Check Device Manager for network adapter updates",
+        "**Run Troubleshooter**: Settings → Network & Internet → Network troubleshooter",
+    ]),
+    (('sound', 'audio', 'speaker', 'microphone', 'headphone', 'volume'), [
+        "**Check Output Device**: Make sure the correct playback device is selected",
+        "**Restart Audio Service**: Restart the 'Windows Audio' service",
+        "**Update Audio Driver**: Reinstall or update the sound driver from Device Manager",
+    ]),
+    (('disk', 'drive', 'storage', 'ssd', 'hdd', 'space'), [
+        "**Free Up Space**: Keep at least 15% of the system drive free",
+        "**Check Disk Health**: Run `chkdsk /scan` and check SMART status",
+        "**Back Up Data**: Back up important files now if the drive shows errors",
+    ]),
+    (('overheat', 'hot', 'temperature', 'fan', 'thermal'), [
+        "**Clean Air Vents**: Remove dust from fans and vents",
+        "**Improve Airflow**: Use the PC on a hard, flat surface",
+        "**Check Fans**: Confirm all fans spin; replace noisy or stopped fans",
+        "**Thermal Paste**: Have the CPU/GPU thermal paste replaced if the system is old",
+    ]),
+    (("won't turn on", 'not turning on', 'no power', 'dead', 'not starting'), [
+        "**Check Power**: Try a different power outlet and cable",
+        "**Drain Residual Power**: Unplug, hold the power button for 30 seconds, then retry",
+        "**Listen for Beeps**: Note any beep codes or LED patterns at power-on",
+        "**Service Center**: If nothing powers on, the PSU or motherboard may need professional repair",
+    ]),
+]
+
+OFFLINE_DEFAULT_RECOMMENDATIONS = [
+    "**System Update**: Ensure Windows is up to date",
+    "**Driver Updates**: Check Device Manager for any driver issues",
+    "**Event Viewer**: Check Windows Event Viewer for error messages",
+    "**Safe Mode**: Test if the issue persists in Safe Mode",
+]
 
 
 def generate_mock_analysis(issue_description, telemetry_data):
@@ -47,6 +117,8 @@ def generate_mock_analysis(issue_description, telemetry_data):
     
     # Analyze the telemetry data to provide a basic diagnosis
     analysis_sections = []
+    cpu_usage = 0.0
+    memory_usage = 0.0
     
     # System Overview
     system_info = telemetry_data.get('system_info', {})
@@ -63,7 +135,7 @@ def generate_mock_analysis(issue_description, telemetry_data):
     # CPU Analysis
     cpu_data = telemetry_data.get('cpu', {})
     if cpu_data:
-        cpu_usage = cpu_data.get('total_usage', 0)
+        cpu_usage = _as_float(cpu_data.get('total_usage')) or 0.0
         analysis_sections.append(f"""
 **CPU Analysis:**
 - Current Usage: {cpu_usage:.1f}%
@@ -73,48 +145,35 @@ def generate_mock_analysis(issue_description, telemetry_data):
     # Memory Analysis
     memory_data = telemetry_data.get('memory', {})
     if memory_data:
-        memory_usage = memory_data.get('percentage', 0)
-        memory_total = memory_data.get('total', 0)
+        memory_usage = _as_float(memory_data.get('percentage')) or 0.0
+        memory_total = _as_float(memory_data.get('total')) or 0.0
         analysis_sections.append(f"""
 **Memory Analysis:**
-- Usage: {memory_usage:.1f}% ({memory_total // (1024**3):.1f} GB total)
+- Usage: {memory_usage:.1f}% ({memory_total / (1024**3):.1f} GB total)
 - Status: {'⚠️ High Memory Usage' if memory_usage > 85 else '✅ Normal' if memory_usage < 70 else '⚡ Moderate Usage'}
 """)
 
-    # Basic Recommendations
+    # Basic Recommendations (first matching category wins)
+    issue_lower = (issue_description or '').lower()
     recommendations = []
-    
-    if 'screen' in issue_description.lower() or 'display' in issue_description.lower():
-        recommendations.extend([
-            "1. **Update Graphics Drivers**: Check Device Manager for display adapter updates",
-            "2. **Check Cable Connections**: Ensure monitor cables are securely connected",
-            "3. **Adjust Refresh Rate**: Try lowering the display refresh rate",
-            "4. **Test Different Monitor**: Connect to another display to isolate the issue"
-        ])
-    elif 'slow' in issue_description.lower() or 'performance' in issue_description.lower():
-        if cpu_usage > 80:
-            recommendations.append("1. **High CPU Usage Detected**: Check Task Manager for resource-intensive processes")
-        if memory_usage > 85:
-            recommendations.append("2. **High Memory Usage**: Consider closing unnecessary applications or adding more RAM")
-        recommendations.extend([
-            "3. **Disk Cleanup**: Run disk cleanup and defragmentation",
-            "4. **Startup Programs**: Disable unnecessary startup programs",
-            "5. **Malware Scan**: Run a full system antivirus scan"
-        ])
+    if cpu_usage > 80:
+        recommendations.append("**High CPU Usage Detected**: Check Task Manager for resource-intensive processes")
+    if memory_usage > 85:
+        recommendations.append("**High Memory Usage**: Close unnecessary applications or consider adding more RAM")
+
+    for keywords, steps in OFFLINE_RECOMMENDATIONS:
+        if any(keyword in issue_lower for keyword in keywords):
+            recommendations.extend(steps)
+            break
     else:
-        recommendations.extend([
-            "1. **System Update**: Ensure Windows is up to date",
-            "2. **Driver Updates**: Check Device Manager for any driver issues",
-            "3. **Event Viewer**: Check Windows Event Viewer for error messages",
-            "4. **Safe Mode**: Test if the issue persists in Safe Mode"
-        ])
+        recommendations.extend(OFFLINE_DEFAULT_RECOMMENDATIONS)
 
     # Combine all sections
     mock_response = "\n".join(analysis_sections)
     
     if recommendations:
         mock_response += "\n\n## Recommended Solutions:\n\n"
-        mock_response += "\n".join(recommendations)
+        mock_response += "\n".join(f"{i}. {step}" for i, step in enumerate(recommendations, start=1))
     
     mock_response += f"""
 
@@ -238,96 +297,7 @@ def diagnose(request):
     })
 
 
-@api_view(['POST'])
-def predict(request):
-    """
-    Handle prediction requests using the local reasoning model with telemetry data
-    
-    Request Body:
-        {
-            "input_text": "User's problem description",
-            "telemetry_data": {...},  // Optional: system telemetry data
-            "generate_report": true,   // Optional: generate downloadable report
-            "execute_mcp_tasks": true  // Optional: auto-execute MCP tasks
-        }
-    
-    Response:
-        {
-            "success": true,
-            "message": "The AI assistant's full response text",
-            "model": "model-name",
-            "finish_reason": "stop",
-            "session_id": "uuid",
-            "telemetry_collected": true,
-            "telemetry_summary": {...},
-            "reports": {...},  // If generate_report=true
-            "mcp_execution": {...},  // If execute_mcp_tasks=true
-            "usage": {...},
-            "metadata": {...}
-        }
-    """
-    try:
-        # Extract input from the request
-        input_text = request.data.get('input_text', '')
-        provided_telemetry = request.data.get('telemetry_data', None)
-        generate_report = request.data.get('generate_report', False)
-        # MCP execution disabled globally for performance.
-        execute_mcp = False
-        
-        if not input_text:
-            return Response(
-                {
-                    'success': False,
-                    'error': 'No input provided. Please provide input_text in the request body.'
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Generate session ID for this diagnosis
-        session_id = str(uuid.uuid4())
-        
-        # Collect system telemetry data based on the issue type
-        print(f"Collecting telemetry data for issue: {input_text}")
-        
-        if provided_telemetry:
-            telemetry_data = provided_telemetry
-        else:
-            telemetry_data = hardware_monitor.get_system_health(input_text)
-        
-        # Check telemetry data size and potentially summarize if too large
-        telemetry_json = json.dumps(telemetry_data, indent=2, default=str)
-        telemetry_size = len(telemetry_json)
-        
-        # If telemetry data is very large (>20KB), create a summary instead
-        if telemetry_size > 20000:
-            print(f"⚠️ Telemetry data is large ({telemetry_size} chars), creating summary...")
-            telemetry_summary = {
-                'timestamp': telemetry_data.get('timestamp'),
-                'system_info': telemetry_data.get('system_info'),
-                'cpu': {
-                    'total_usage': telemetry_data.get('cpu', {}).get('total_usage'),
-                    'per_cpu_usage': 'omitted for brevity'
-                },
-                'memory': telemetry_data.get('memory'),
-                'disk': 'omitted for brevity' if len(str(telemetry_data.get('disk', {}))) > 1000 else telemetry_data.get('disk'),
-                'issue_specific': telemetry_data.get('issue_specific'),
-                'note': 'Full telemetry data available in generated report'
-            }
-            telemetry_json = json.dumps(telemetry_summary, indent=2, default=str)
-            print(f"[INFO] Summarized to {len(telemetry_json)} chars")
-        
-        # Prepare the enhanced prompt with telemetry data
-        user_prompt = f"""
-User Problem: {input_text}
-
-System Telemetry Data:
-{telemetry_json}
-
-Please provide a comprehensive diagnosis and solution based on this real-time system data.
-"""
-        
-        # Prepare the system prompt
-        system_prompt = """You are an AI PC Diagnostic Expert. Analyze real-time telemetry data to distinguish hardware from software issues.
+DIAGNOSTIC_SYSTEM_PROMPT = """You are an AI PC Diagnostic Expert. Analyze real-time telemetry data to distinguish hardware from software issues.
 
 CORE RULES:
 1. Base diagnosis ONLY on provided telemetry data - show specific metrics
@@ -413,337 +383,292 @@ Ex2: "Screen has lines" | Telemetry: GPU 42°C, no driver errors, artifacts in B
 → Show: GPU/display metrics only
 
 Focus on issue-specific telemetry only. Be decisive. Provide actionable next steps."""
-        
-        # Combine system prompt and user prompt for providers that don't support roles
-        full_prompt = f"{system_prompt}\n\n{user_prompt}"
-        
-        # Call the LLM using the provider factory pattern
+
+HARDWARE_KEYWORDS = [
+    'screen', 'display', 'monitor', 'lines', 'artifacts', 'flickering',
+    'dead pixel', "won't turn on", 'not turning on', 'no power', 'beeping', 'clicking',
+    'overheat', 'burning smell', 'physical damage', 'broken', 'cracked',
+]
+
+# Telemetry larger than this (characters of JSON) is summarised before going to the LLM
+MAX_TELEMETRY_PROMPT_CHARS = 20000
+
+
+def _summarize_telemetry(telemetry_data: Dict[str, Any]) -> str:
+    """Return telemetry as JSON, shrinking it if it would bloat the prompt."""
+    telemetry_json = json.dumps(telemetry_data, indent=2, default=str)
+    if len(telemetry_json) <= MAX_TELEMETRY_PROMPT_CHARS:
+        return telemetry_json
+
+    logger.info("Telemetry is large (%d chars); sending a summary to the LLM", len(telemetry_json))
+    disk = telemetry_data.get('disk', {})
+    summary = {
+        'timestamp': telemetry_data.get('timestamp'),
+        'system_info': telemetry_data.get('system_info'),
+        'cpu': {
+            'total_usage': (telemetry_data.get('cpu') or {}).get('total_usage'),
+            'per_cpu_usage': 'omitted for brevity',
+        },
+        'memory': telemetry_data.get('memory'),
+        'disk': 'omitted for brevity' if len(str(disk)) > 1000 else disk,
+        'issue_specific': telemetry_data.get('issue_specific'),
+        'note': 'Full telemetry data available in generated report',
+    }
+    return json.dumps(summary, indent=2, default=str)
+
+
+def parse_mcp_tasks(prediction: str) -> Dict[str, Any]:
+    """Extract the JSON inside <MCP_TASKS>...</MCP_TASKS>, or {} if absent/invalid."""
+    match = re.search(r'<MCP_TASKS>(.*?)</MCP_TASKS>', prediction or '', re.DOTALL | re.IGNORECASE)
+    if not match:
+        return {}
+    raw = match.group(1).strip()
+    # Models sometimes wrap the JSON in a ```json fence
+    raw = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw).strip()
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except json.JSONDecodeError as exc:
+        logger.warning("Could not parse MCP_TASKS block: %s", exc)
+        return {}
+
+
+def looks_like_hardware_issue(input_text: str, telemetry_data: Dict[str, Any]) -> bool:
+    """Keyword + telemetry heuristic used when no LLM classification is available."""
+    text = (input_text or '').lower()
+    if any(keyword in text for keyword in HARDWARE_KEYWORDS):
+        return True
+    cpu_temp = _as_float((telemetry_data.get('cpu') or {}).get('temperature'))
+    return cpu_temp is not None and cpu_temp > 85
+
+
+def _as_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _hardware_issue_details(component: str, recommendation: str) -> Dict[str, Any]:
+    return {
+        'component': component,
+        'requires_service': True,
+        'navigation_options': {
+            'service_center': {
+                'label': 'Find Nearby Service Centers',
+                'description': 'Locate authorized repair centers near your location',
+                'action': 'navigate_to_service_centers',
+                'icon': 'location',
+            },
+            'hardware_protection': {
+                'label': 'Hardware Protection',
+                'description': 'Generate hardware fingerprint to verify component authenticity',
+                'action': 'navigate_to_hardware_protection',
+                'icon': 'shield',
+            },
+        },
+        'recommendation': recommendation,
+    }
+
+
+def _telemetry_summary(telemetry_data: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        'timestamp': telemetry_data.get('timestamp'),
+        'system': (telemetry_data.get('system_info') or {}).get('platform'),
+        'cpu_usage': (telemetry_data.get('cpu') or {}).get('total_usage'),
+        'memory_usage': (telemetry_data.get('memory') or {}).get('percentage'),
+        'issue_specific_data': list((telemetry_data.get('issue_specific') or {}).keys()),
+    }
+
+
+@api_view(['POST'])
+def predict(request):
+    """
+    Diagnose a PC problem with the configured LLM, using live system telemetry.
+
+    Request Body:
+        {
+            "input_text": "User's problem description",
+            "telemetry_data": {...},   // Optional: pre-collected telemetry
+            "generate_report": true    // Optional: write a downloadable JSON report
+        }
+
+    The response always has success=true when a diagnosis was produced. When
+    every LLM provider is unavailable, an offline rule-based analysis is used
+    and ``ai_provider`` is "Offline Mock Engine".
+    """
+    input_text = str(request.data.get('input_text', '') or '').strip()
+    provided_telemetry = request.data.get('telemetry_data')
+    generate_report = bool(request.data.get('generate_report', False))
+
+    if not input_text:
+        return Response(
+            {'success': False, 'error': 'No input provided. Please provide input_text in the request body.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        session_id = str(uuid.uuid4())
+        if isinstance(provided_telemetry, dict) and provided_telemetry:
+            telemetry_data = provided_telemetry
+        else:
+            telemetry_data = hardware_monitor.get_system_health(input_text)
+
+        user_prompt = (
+            f"\nUser Problem: {input_text}\n\n"
+            f"System Telemetry Data:\n{_summarize_telemetry(telemetry_data)}\n\n"
+            "Please provide a comprehensive diagnosis and solution based on this real-time system data.\n"
+        )
+        full_prompt = f"{DIAGNOSTIC_SYSTEM_PROMPT}\n\n{user_prompt}"
+
         try:
-            print("[LLM] Initializing LLM provider...")
             provider = get_llm_provider()
+            llm_result = provider.complete(prompt=full_prompt, temperature=0.7, max_tokens=4000)
+            prediction = llm_result.get('content') or ''
+            if not prediction.strip():
+                raise RuntimeError('No content in model response')
             provider_name = provider.get_provider_name()
-            print(f"[LLM] Using {provider_name} for prediction")
-            
-            # Call the provider's complete method
-            llm_result = provider.complete(
-                prompt=full_prompt,
-                temperature=0.7,
-                max_tokens=4000
+            model_used = llm_result.get('model')
+            finish_reason = llm_result.get('finish_reason')
+            usage = llm_result.get('usage', {})
+            metadata = llm_result.get('metadata', {})
+
+            mcp_data = parse_mcp_tasks(prediction)
+            is_hardware_issue = mcp_data.get('issue_type') == 'hardware'
+            hardware_component = mcp_data.get('hardware_component') or 'Unknown Component'
+            recommendation = (
+                'This issue requires professional hardware service. Use the buttons below to '
+                'find service centers or protect your hardware identity.'
             )
-            
-            # Extract results from provider response
-            prediction = llm_result['content']
-            model_used = llm_result['model']
-            finish_reason = llm_result['finish_reason']
-            usage = llm_result['usage']
-            metadata = llm_result['metadata']
-            
-            if not prediction:
-                return Response(
-                    {
-                        'success': False,
-                        'error': 'No content in model response'
-                    },
-                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
-                )
-            
-            # Detect if this is a hardware issue by parsing the MCP_TASKS block
-            is_hardware_issue = False
-            hardware_component = None
-            
-            try:
-                # Extract MCP_TASKS JSON from the response
-                if '<MCP_TASKS>' in prediction and '</MCP_TASKS>' in prediction:
-                    start_idx = prediction.find('<MCP_TASKS>') + len('<MCP_TASKS>')
-                    end_idx = prediction.find('</MCP_TASKS>')
-                    mcp_json_str = prediction[start_idx:end_idx].strip()
-                    
-                    # Parse the JSON
-                    mcp_data = json.loads(mcp_json_str)
-                    
-                    # Check if it's a hardware issue
-                    if mcp_data.get('issue_type') == 'hardware':
-                        is_hardware_issue = True
-                        hardware_component = mcp_data.get('hardware_component', 'Unknown Component')
-                        print(f"[HW] Hardware issue detected: {hardware_component}")
-            except Exception as parse_error:
-                print(f"Warning: Could not parse MCP tasks for hardware detection: {str(parse_error)}")
-            
-            # Build response data
-            cost_estimate = estimate_repair_cost(input_text, is_hardware_issue, hardware_component)
-            prediction = add_cost_to_prediction(prediction, cost_estimate)
-
-            response_data = {
-                'success': True,
-                'message': prediction,
-                'prediction': prediction,
-                'model': model_used,
-                'ai_provider': provider_name,  # Add provider name for judges
-                'finish_reason': finish_reason,
-                'session_id': session_id,
-                'is_hardware_issue': is_hardware_issue,
-                'telemetry_collected': True,
-                'telemetry_summary': {
-                    'timestamp': telemetry_data.get('timestamp'),
-                    'system': telemetry_data.get('system_info', {}).get('platform'),
-                    'cpu_usage': telemetry_data.get('cpu', {}).get('total_usage'),
-                    'memory_usage': telemetry_data.get('memory', {}).get('percentage'),
-                    'issue_specific_data': list(telemetry_data.get('issue_specific', {}).keys())
-                },
-                'repair_cost_estimate': cost_estimate,
-                'usage': usage,
-                'metadata': metadata
-            }
-            
-            # Add hardware-specific navigation options if it's a hardware issue
-            if is_hardware_issue:
-                response_data['hardware_issue_details'] = {
-                    'component': hardware_component,
-                    'requires_service': True,
-                    'navigation_options': {
-                        'service_center': {
-                            'label': 'Find Nearby Service Centers',
-                            'description': 'Locate authorized repair centers near your location',
-                            'action': 'navigate_to_service_centers',
-                            'icon': 'location'
-                        },
-                        'hardware_protection': {
-                            'label': 'Hardware Protection',
-                            'description': 'Generate hardware fingerprint to verify component authenticity',
-                            'action': 'navigate_to_hardware_protection',
-                            'icon': 'shield'
-                        }
-                    },
-                    'recommendation': 'This issue requires professional hardware service. Use the buttons below to find service centers or protect your hardware identity.'
-                }
-                print(f"[HW] Added hardware navigation options to response")
-            
-            response_data['mcp_execution'] = {
-                'executed': False,
-                'note': 'MCP task execution disabled for performance'
-            }
-            
-            # Generate reports if requested
-            if generate_report:
-                try:
-                    # Generate JSON report
-                    json_filename, json_filepath = report_generator.generate_json_report(
-                        input_text, telemetry_data, prediction, session_id
-                    )
-                    
-                    response_data['reports'] = {
-                        'json': {
-                            'filename': json_filename,
-                            'download_url': f'/api/download_report/{json_filename}'
-                        }
-                    }
-                    
-                    print(f"Report generated: {json_filename}")
-                    
-                except Exception as report_error:
-                    print(f"Report generation error: {str(report_error)}")
-                    response_data['report_error'] = f"Failed to generate reports: {str(report_error)}"
-            
-            # Ensure all response data is JSON serializable and log response size
-            try:
-                import sys
-                response_json = json.dumps(response_data, default=str)
-                response_size = sys.getsizeof(response_json)
-                print(f"✅ Response prepared: {response_size / 1024:.2f} KB")
-                print(f"📤 Sending response to frontend with keys: {list(response_data.keys())}")
-                
-                # If response is very large, warn about it
-                if response_size > 500000:  # 500KB
-                    print(f"⚠️ Large response size: {response_size / 1024:.2f} KB - may cause network issues")
-            except Exception as json_err:
-                print(f"❌ Response serialization check failed: {str(json_err)}")
-                import traceback
-                traceback.print_exc()
-            
-            print(f"🚀 Returning Response object to Django...")
-            return Response(response_data)
-                
         except Exception as provider_error:
-            # Provider failed - fall back to offline mock analysis
-            print(f"⚠️ LLM Provider Error: {str(provider_error)}")
-            print("🔄 Falling back to offline diagnostic mode...")
-            
-            # Use simplified fallback analysis
+            logger.warning("LLM unavailable, using offline diagnostic engine: %s", provider_error)
             prediction = generate_mock_analysis(input_text, telemetry_data)
-            model_used = "Offline Diagnostic Engine"
-            finish_reason = "offline_mode"
-            usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-            metadata = {
-                "provider": "Offline Mock",
-                "id": "",
-                "created": "",
-                "object": "",
-                "system_fingerprint": ""
-            }
-            
-            # Detect potential hardware issues in offline mode based on keywords and telemetry
-            is_hardware_issue = False
-            hardware_keywords = ['screen', 'display', 'monitor', 'lines', 'artifacts', 'flickering', 
-                               'dead pixel', 'won\'t turn on', 'no power', 'beeping', 'clicking',
-                               'overheat', 'burning smell', 'physical damage', 'broken', 'cracked']
-            
-            # Check if user description contains hardware-related keywords
-            input_lower = input_text.lower()
-            for keyword in hardware_keywords:
-                if keyword in input_lower:
-                    is_hardware_issue = True
-                    break
-            
-            # Also check telemetry for hardware issues
-            if telemetry_data.get('cpu', {}).get('temperature', 0) > 85:
-                is_hardware_issue = True
+            provider_name = 'Offline Mock Engine'
+            model_used = 'Offline Diagnostic Engine'
+            finish_reason = 'offline_mode'
+            usage = {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0}
+            metadata = {'provider': 'Offline Mock', 'id': '', 'created': '', 'object': '', 'system_fingerprint': ''}
+            is_hardware_issue = looks_like_hardware_issue(input_text, telemetry_data)
+            hardware_component = 'Suspected Hardware Component'
+            recommendation = (
+                'This appears to be a hardware-related issue. Use the buttons below to find '
+                'service centers or protect your hardware identity.'
+            )
 
-            cost_estimate = estimate_repair_cost(input_text, is_hardware_issue)
-            prediction = add_cost_to_prediction(prediction, cost_estimate)
-            
-            response_data = {
-                'success': True,
-                'prediction': prediction,
-                'message': prediction,
-                'model': model_used,
-                'ai_provider': "Offline Mock Engine",
-                'finish_reason': finish_reason,
-                'session_id': session_id,
-                'is_hardware_issue': is_hardware_issue,
-                'telemetry_collected': True,
-                'telemetry_summary': {
-                    'timestamp': telemetry_data.get('timestamp'),
-                    'system': telemetry_data.get('system_info', {}).get('platform'),
-                    'cpu_usage': telemetry_data.get('cpu', {}).get('total_usage'),
-                    'memory_usage': telemetry_data.get('memory', {}).get('percentage'),
-                    'issue_specific_data': list(telemetry_data.get('issue_specific', {}).keys())
-                },
-                'repair_cost_estimate': cost_estimate,
-                'usage': usage,
-                'metadata': metadata
-            }
-            
-            # Add hardware navigation options if suspected hardware issue
-            if is_hardware_issue:
-                response_data['hardware_issue_details'] = {
-                    'component': 'Suspected Hardware Component',
-                    'requires_service': True,
-                    'navigation_options': {
-                        'service_center': {
-                            'label': 'Find Nearby Service Centers',
-                            'description': 'Locate authorized repair centers near your location',
-                            'action': 'navigate_to_service_centers',
-                            'icon': 'location'
-                        },
-                        'hardware_protection': {
-                            'label': 'Hardware Protection',
-                            'description': 'Generate hardware fingerprint to verify component authenticity',
-                            'action': 'navigate_to_hardware_protection',
-                            'icon': 'shield'
-                        }
-                    },
-                    'recommendation': 'This appears to be a hardware-related issue. Use the buttons below to find service centers or protect your hardware identity.'
-                }
-                print(f"[HW] Hardware issue suspected in offline mode - added navigation options")
-            
-            # Generate reports if requested
-            if generate_report:
-                try:
-                    json_filename, json_filepath = report_generator.generate_json_report(
-                        input_text, telemetry_data, prediction, session_id
-                    )
-                    
-                    response_data['reports'] = {
-                        'json': {
-                            'filename': json_filename,
-                            'download_url': f'/api/download_report/{json_filename}'
-                        }
+        cost_estimate = estimate_repair_cost(
+            input_text, is_hardware_issue, hardware_component if is_hardware_issue else None
+        )
+        prediction = add_cost_to_prediction(prediction, cost_estimate)
+
+        response_data = {
+            'success': True,
+            'message': prediction,
+            'prediction': prediction,
+            'model': model_used,
+            'ai_provider': provider_name,
+            'finish_reason': finish_reason,
+            'session_id': session_id,
+            'is_hardware_issue': is_hardware_issue,
+            'telemetry_collected': True,
+            'telemetry_summary': _telemetry_summary(telemetry_data),
+            'repair_cost_estimate': cost_estimate,
+            'usage': usage,
+            'metadata': metadata,
+            'mcp_execution': {
+                'executed': False,
+                'note': 'MCP task execution disabled for performance',
+            },
+        }
+
+        if is_hardware_issue:
+            response_data['hardware_issue_details'] = _hardware_issue_details(hardware_component, recommendation)
+
+        if generate_report:
+            try:
+                json_filename, _ = report_generator.generate_json_report(
+                    input_text, telemetry_data, prediction, session_id
+                )
+                response_data['reports'] = {
+                    'json': {
+                        'filename': json_filename,
+                        'download_url': f'/api/download_report/{json_filename}/',
                     }
-                except Exception as report_error:
-                    print(f"Report generation error: {str(report_error)}")
-                    response_data['report_error'] = f"Failed to generate reports: {str(report_error)}"
-            
-            return Response(response_data)
-    
+                }
+            except Exception as report_error:
+                logger.exception("Report generation failed")
+                response_data['report_error'] = f"Failed to generate reports: {report_error}"
+
+        return Response(response_data)
+
     except Exception as outer_error:
-        # Outer exception handler for any unexpected errors
-        print(f"💥 Unexpected error in predict endpoint: {str(outer_error)}")
-        import traceback
-        traceback.print_exc()
+        logger.exception("Unexpected error in predict endpoint")
         return Response(
             {
                 'success': False,
-                'error': f'Unexpected error: {str(outer_error)}',
-                'type': type(outer_error).__name__
+                'error': f'Unexpected error: {outer_error}',
+                'type': type(outer_error).__name__,
             },
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+
+@api_view(['GET'])
+def health_check(request):
+    """
+    Lightweight status endpoint used by the frontend status badge and for monitoring.
+    Does not call the LLM, so it is always fast.
+    """
+    return Response({
+        'success': True,
+        'status': 'ok',
+        'version': APP_VERSION,
+        'uptime_seconds': round(time.time() - _STARTED_AT, 1),
+        'platform': platform.system(),
+        'llm': get_provider_info(),
+    })
 
 
 @api_view(['POST'])
 @parser_classes([MultiPartParser, FormParser])
 def upload_file(request):
-    """Handle file uploads"""
+    """Handle file uploads (saved under MEDIA_ROOT/uploads with a unique, sanitised name)."""
+    upload = request.FILES.get('file')
+    if upload is None or not upload.name:
+        return Response({'success': False, 'error': 'No file provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if upload.size > settings.MAX_UPLOAD_SIZE:
+        return Response(
+            {'success': False, 'error': f'File too large (max {settings.MAX_UPLOAD_SIZE // (1024 * 1024)} MB)'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     try:
-        if 'file' not in request.FILES:
-            return Response(
-                {'error': 'No file provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        file = request.FILES['file']
-        
-        if not file.name:
-            return Response(
-                {'error': 'No file selected'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Ensure upload directory exists
         upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
         os.makedirs(upload_dir, exist_ok=True)
-        
-        # Save the file
-        file_path = os.path.join(upload_dir, file.name)
-        with open(file_path, 'wb+') as destination:
-            for chunk in file.chunks():
+
+        safe_name = get_valid_filename(os.path.basename(upload.name)) or 'upload'
+        stored_name = f"{uuid.uuid4().hex[:8]}_{safe_name}"
+        with open(os.path.join(upload_dir, stored_name), 'wb') as destination:
+            for chunk in upload.chunks():
                 destination.write(chunk)
-        
-        # TODO: Process the file with your model
-        # Example: result = your_model.predict_from_file(file_path)
-        
+
         return Response({
             'success': True,
-            'message': f'File {file.name} uploaded successfully',
-            'filename': file.name
+            'message': f'File {safe_name} uploaded successfully',
+            'filename': stored_name,
         })
-    
     except Exception as e:
-        return Response(
-            {'error': str(e)},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        logger.exception("Upload failed")
+        return Response({'success': False, 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 @api_view(['GET'])
 def download_report(request, filename):
-    """Download generated diagnostic reports"""
-    try:
-        reports_folder = report_generator.reports_folder
-        file_path = os.path.join(reports_folder, filename)
-        
-        # Security check: ensure the file exists and is in the reports folder
-        if not os.path.exists(file_path) or not os.path.abspath(file_path).startswith(os.path.abspath(reports_folder)):
-            raise Http404("Report not found")
-        
-        # Return the file
-        return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=filename)
-        
-    except Exception as e:
-        return Response(
-            {'error': f'Failed to download report: {str(e)}'},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+    """Download a generated diagnostic report."""
+    file_path = _safe_child_path(report_generator.reports_folder, filename)
+    if not file_path:
+        return _not_found('Report not found')
+    return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=os.path.basename(file_path))
 
 
 @api_view(['GET'])
@@ -757,6 +682,7 @@ def list_reports(request):
             'total_reports': len(available_reports)
         })
     except Exception as e:
+        logger.exception("Listing reports failed")
         return Response({
             'success': False,
             'error': f'Failed to list reports: {str(e)}'
@@ -769,72 +695,78 @@ def get_telemetry(request):
     try:
         issue_description = request.GET.get('issue', 'general')
         telemetry_data = hardware_monitor.get_system_health(issue_description)
-        
+
         return Response({
             'success': True,
             'telemetry_data': telemetry_data,
             'timestamp': telemetry_data.get('timestamp')
         })
     except Exception as e:
+        logger.exception("Telemetry collection failed")
         return Response({
             'success': False,
             'error': f'Failed to collect telemetry: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+# Used when the user leaves the password empty. Kept for backward compatibility
+# with .hwh files created by earlier versions; users are encouraged to set their own.
+DEFAULT_HASH_PASSWORD = 'default_password'
+
+
+def _hash_password(request) -> str:
+    password = request.data.get('password') or ''
+    return str(password) if str(password).strip() else DEFAULT_HASH_PASSWORD
+
+
 @api_view(['POST'])
 def generate_hardware_hash(request):
     """
     Generate encrypted hardware hash file
-    
+
     Request Body:
         {
             "password": "optional_custom_password"
         }
-    
+
     Response:
         {
             "success": true,
-            "file_path": "path/to/file",
             "hardware_hash": "hash_string",
-            "download_url": "/api/download_hardware_hash/filename"
+            "download_url": "/api/download_hardware_hash/filename/"
         }
     """
     try:
-        password = request.data.get('password', 'default_password')
-        
-        # Generate unique filename
+        password = _hash_password(request)
+
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        hostname = platform.node()
+        hostname = get_valid_filename(platform.node()) or 'pc'
         filename = f"hardware_hash_{hostname}_{timestamp}.hwh"
-        
-        # Ensure hardware_hash directory exists
+
         hash_dir = os.path.join(settings.MEDIA_ROOT, 'hardware_hashes')
         os.makedirs(hash_dir, exist_ok=True)
-        
         output_path = os.path.join(hash_dir, filename)
-        
-        # Generate hardware hash file
+
         result = hardware_hash_protection.create_hardware_hash_file(output_path, password)
-        
+
         if result.get('success'):
             return Response({
                 'success': True,
                 'filename': filename,
-                'file_path': output_path,
                 'file_size': result.get('file_size'),
                 'hardware_hash': result.get('hardware_hash'),
                 'created': result.get('created'),
                 'components_captured': result.get('components_captured'),
-                'download_url': f'/api/download_hardware_hash/{filename}'
+                'used_default_password': password == DEFAULT_HASH_PASSWORD,
+                'download_url': f'/api/download_hardware_hash/{filename}/'
             })
-        else:
-            return Response({
-                'success': False,
-                'error': result.get('error', 'Unknown error occurred')
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
+        return Response({
+            'success': False,
+            'error': result.get('error', 'Unknown error occurred')
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
     except Exception as e:
+        logger.exception("Hardware hash generation failed")
         return Response({
             'success': False,
             'error': f'Failed to generate hardware hash: {str(e)}'
@@ -846,87 +778,66 @@ def generate_hardware_hash(request):
 def analyze_hardware_hash(request):
     """
     Analyze uploaded hardware hash file and compare with current hardware
-    
+
     Request:
         - file: Hardware hash file (.hwh)
         - password: Password for decryption (optional)
-    
-    Response:
-        {
-            "success": true,
-            "comparison": {
-                "overall_status": "changed|unchanged",
-                "changes_detected": [...],
-                "changeable_components_changes": [...]
-            }
-        }
     """
+    upload = request.FILES.get('file')
+    if upload is None:
+        return Response({'success': False, 'error': 'No file provided'}, status=status.HTTP_400_BAD_REQUEST)
+    if upload.size > settings.MAX_UPLOAD_SIZE:
+        return Response({'success': False, 'error': 'File too large'}, status=status.HTTP_400_BAD_REQUEST)
+
+    upload_dir = os.path.join(settings.MEDIA_ROOT, 'temp_uploads')
+    os.makedirs(upload_dir, exist_ok=True)
+    # Unique temp name: avoids clashes between concurrent uploads and path tricks in file names
+    temp_file_path = os.path.join(upload_dir, f"{uuid.uuid4().hex}.hwh")
+
     try:
-        if 'file' not in request.FILES:
-            return Response({
-                'success': False,
-                'error': 'No file provided'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        file = request.FILES['file']
-        password = request.data.get('password', 'default_password')
-        
-        # Save uploaded file temporarily
-        upload_dir = os.path.join(settings.MEDIA_ROOT, 'temp_uploads')
-        os.makedirs(upload_dir, exist_ok=True)
-        
-        temp_file_path = os.path.join(upload_dir, file.name)
-        with open(temp_file_path, 'wb+') as destination:
-            for chunk in file.chunks():
+        with open(temp_file_path, 'wb') as destination:
+            for chunk in upload.chunks():
                 destination.write(chunk)
-        
-        # Analyze the file
-        analysis_result = hardware_hash_protection.analyze_hardware_hash_file(temp_file_path, password)
-        
-        # Clean up temporary file
-        try:
-            os.remove(temp_file_path)
-        except:
-            pass
-        
+
+        analysis_result = hardware_hash_protection.analyze_hardware_hash_file(
+            temp_file_path, _hash_password(request)
+        )
+
         if analysis_result.get('success'):
+            comparison = analysis_result.get('comparison') or {}
             return Response({
                 'success': True,
-                'comparison': analysis_result.get('comparison'),
-                'file_info': analysis_result.get('comparison', {}).get('file_info'),
-                'summary': analysis_result.get('comparison', {}).get('summary')
+                'comparison': comparison,
+                'file_info': comparison.get('file_info'),
+                'summary': comparison.get('summary')
             })
-        else:
-            return Response({
-                'success': False,
-                'error': analysis_result.get('error', 'Analysis failed')
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
+        # Wrong password / corrupted file is a client error, not a server error
+        return Response({
+            'success': False,
+            'error': analysis_result.get('error', 'Analysis failed')
+        }, status=status.HTTP_400_BAD_REQUEST)
+
     except Exception as e:
+        logger.exception("Hardware hash analysis failed")
         return Response({
             'success': False,
             'error': f'Failed to analyze hardware hash: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    finally:
+        try:
+            os.remove(temp_file_path)
+        except OSError:
+            pass
 
 
 @api_view(['GET'])
 def download_hardware_hash(request, filename):
     """Download generated hardware hash file"""
-    try:
-        hash_dir = os.path.join(settings.MEDIA_ROOT, 'hardware_hashes')
-        file_path = os.path.join(hash_dir, filename)
-        
-        # Security check
-        if not os.path.exists(file_path) or not os.path.abspath(file_path).startswith(os.path.abspath(hash_dir)):
-            raise Http404("Hardware hash file not found")
-        
-        return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=filename)
-        
-    except Exception as e:
-        return Response({
-            'success': False,
-            'error': f'Failed to download file: {str(e)}'
-        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    hash_dir = os.path.join(settings.MEDIA_ROOT, 'hardware_hashes')
+    file_path = _safe_child_path(hash_dir, filename)
+    if not file_path:
+        return _not_found('Hardware hash file not found')
+    return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=os.path.basename(file_path))
 
 
 def calculate_distance(lat1, lon1, lat2, lon2):
@@ -986,8 +897,8 @@ def get_nearby_service_centers(request):
         try:
             user_lat = float(user_lat)
             user_lon = float(user_lon)
-            radius_km = float(radius_km)
-        except ValueError:
+            radius_km = min(max(float(radius_km), 1.0), 500.0)
+        except (TypeError, ValueError):
             return Response({
                 'success': False,
                 'error': 'Invalid latitude, longitude, or radius values'
@@ -1153,12 +1064,15 @@ Provide your response in a structured format with clear sections.
         analysis = result.get('content', 'Analysis completed')
         
         # Extract compatibility status from response
-        is_compatible = 'YES' in analysis.upper() and 'COMPATIBLE' in analysis.upper()
+        status_match = re.search(r'compatibility\s+status\**\s*:?\**\s*(YES|NO|PARTIAL)', analysis, re.IGNORECASE)
+        compatibility_status = status_match.group(1).upper() if status_match else 'UNKNOWN'
+        is_compatible = compatibility_status == 'YES' 
         has_warnings = 'WARNING' in analysis.upper() or 'ISSUE' in analysis.upper()
         
         return Response({
             'success': True,
             'compatible': is_compatible,
+            'compatibility_status': compatibility_status,
             'has_warnings': has_warnings,
             'analysis': analysis,
             'current_system': complete_system,
@@ -1166,7 +1080,16 @@ Provide your response in a structured format with clear sections.
             'llm_provider': llm_provider.get_provider_name(),
         })
         
+    except RuntimeError as e:
+        # Raised when every LLM provider is unavailable
+        logger.warning("%s: %s", "Failed to check compatibility", e)
+        return Response({
+            'success': False,
+            'error': 'The AI service is unavailable. Configure GEMINI_API_KEY or start the local LLaMA server, then try again.',
+            'details': str(e),
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     except Exception as e:
+        logger.exception("Failed to check compatibility")
         return Response({
             'success': False,
             'error': f'Failed to check compatibility: {str(e)}'
@@ -1180,7 +1103,11 @@ def get_upgrade_recommendations(request):
     """
     try:
         current_system = request.data.get('current_system', {})
-        budget = request.data.get('budget', 0)
+        try:
+            budget = float(request.data.get('budget') or 0)
+        except (TypeError, ValueError):
+            return Response({'success': False, 'error': 'Budget must be a number'},
+                            status=status.HTTP_400_BAD_REQUEST)
         upgrade_goal = request.data.get('goal', 'general performance')
         user_inputs = request.data.get('user_inputs', {})
         
@@ -1244,7 +1171,16 @@ Provide practical, specific recommendations with current Indian market prices an
             'llm_provider': llm_provider.get_provider_name(),
         })
         
+    except RuntimeError as e:
+        # Raised when every LLM provider is unavailable
+        logger.warning("%s: %s", "Failed to generate recommendations", e)
+        return Response({
+            'success': False,
+            'error': 'The AI service is unavailable. Configure GEMINI_API_KEY or start the local LLaMA server, then try again.',
+            'details': str(e),
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     except Exception as e:
+        logger.exception("Failed to generate recommendations")
         return Response({
             'success': False,
             'error': f'Failed to generate recommendations: {str(e)}'

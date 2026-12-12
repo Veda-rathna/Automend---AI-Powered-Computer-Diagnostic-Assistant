@@ -1,13 +1,13 @@
-Django==4.2.7
-djangorestframework==3.15.2
-django-cors-headers==4.8.0
-requests==2.31.0
-psutil==5.9.6
+Django>=4.2,<5.3
+djangorestframework>=3.15
+django-cors-headers>=4.4
+requests>=2.31
+psutil>=5.9.8
 GPUtil==1.4.0
-wmi==1.5.1
-cryptography==41.0.7
+wmi==1.5.1; sys_platform == "win32"   # Windows-only hardware queries
+cryptography>=42
 python-dotenv>=1.0.0
-google-generativeai>=0.3.0
+google-genai>=1.0                      # Google Gemini SDK
 
 # AutoGen Dependencies for MCP Task Automation
 # Note: AutoGen agents mode is optional - direct execution works without these

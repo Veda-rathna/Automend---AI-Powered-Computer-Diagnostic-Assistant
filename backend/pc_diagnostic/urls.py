@@ -22,6 +22,7 @@ from ai_diagnostic import conversation_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/health/', views.health_check, name='health_check'),
     path('api/diagnose/', views.diagnose, name='diagnose'),
     path('api/predict/', views.predict, name='predict'),
     path('api/upload/', views.upload_file, name='upload_file'),

@@ -1,3 +1,4 @@
+import logging
 import psutil
 import platform
 import json
@@ -7,6 +8,8 @@ import time
 import os
 import sys
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 try:
     import GPUtil
@@ -26,7 +29,7 @@ try:
     ADVANCED_TELEMETRY_AVAILABLE = True
 except ImportError:
     ADVANCED_TELEMETRY_AVAILABLE = False
-    print("⚠️ Advanced telemetry not available. Install: pip install pythonnet nvidia-ml-py3")
+    logger.warning("Advanced telemetry not available. Install: pip install pythonnet nvidia-ml-py3")
 
 class HardwareMonitor:
     def __init__(self):
@@ -41,11 +44,13 @@ class HardwareMonitor:
         self.advanced_telemetry = None
         if ADVANCED_TELEMETRY_AVAILABLE:
             try:
-                self.advanced_telemetry = AdvancedTelemetry()
-                print("✅ Advanced telemetry initialized (LibreHardwareMonitor + NVML)")
+                telemetry = AdvancedTelemetry()
+                if telemetry.librehardware_available or telemetry.nvml_available:
+                    self.advanced_telemetry = telemetry
+                    logger.info("Advanced telemetry enabled (LibreHardwareMonitor=%s, NVML=%s)",
+                                telemetry.librehardware_available, telemetry.nvml_available)
             except Exception as e:
-                print(f"⚠️ Advanced telemetry initialization failed: {str(e)}")
-
+                logger.warning(f"Advanced telemetry initialization failed: {str(e)}")
     def run_terminal_command(self, command, timeout=10):
         """Execute terminal command and return output"""
         try:
@@ -229,12 +234,11 @@ class HardwareMonitor:
         # Collect advanced sensor data if available
         if self.advanced_telemetry:
             try:
-                print("📊 Collecting advanced sensor telemetry (LibreHardwareMonitor + NVML)...")
+                logger.debug("Collecting advanced sensor telemetry (LibreHardwareMonitor + NVML)...")
                 health_data["advanced_sensors"] = self.advanced_telemetry.get_all_sensors()
-                print("✅ Advanced sensor data collected successfully")
+                logger.info("Advanced sensor data collected successfully")
             except Exception as e:
-                print(f"⚠️ Advanced sensor collection failed: {str(e)}")
-
+                logger.warning(f"Advanced sensor collection failed: {str(e)}")
         # Collect issue-specific telemetry
         for issue_type in issue_types:
             if issue_type == 'display':

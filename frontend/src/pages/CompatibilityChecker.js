@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './CompatibilityChecker.css';
+import { API_BASE_URL } from '../config';
 
 function CompatibilityChecker() {
   const [activeTab, setActiveTab] = useState('scan'); // 'scan', 'check', 'recommend'
@@ -49,7 +50,7 @@ function CompatibilityChecker() {
   const scanHardware = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/compatibility/scan/');
+      const response = await fetch(`${API_BASE_URL}/api/compatibility/scan/`);
       const data = await response.json();
       
       if (data.success) {
@@ -73,7 +74,7 @@ function CompatibilityChecker() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/compatibility/check/', {
+      const response = await fetch(`${API_BASE_URL}/api/compatibility/check/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -109,7 +110,7 @@ function CompatibilityChecker() {
 
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/compatibility/recommendations/', {
+      const response = await fetch(`${API_BASE_URL}/api/compatibility/recommendations/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

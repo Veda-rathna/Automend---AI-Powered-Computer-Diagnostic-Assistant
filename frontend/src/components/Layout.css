@@ -138,3 +138,25 @@
     font-size: 0.8125rem; /* 13px on small mobile */
   }
 }
+
+/* Backend status badge */
+.backend-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+}
+
+.backend-status .status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.backend-status.online .status-dot { background: #22c55e; }
+.backend-status.offline .status-dot { background: #ef4444; }
