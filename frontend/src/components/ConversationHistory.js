@@ -6,7 +6,10 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId, refr
   const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [isExpanded, setIsExpanded] = useState(true);
+  // Start collapsed on small screens so the chat gets the full width
+  const [isExpanded, setIsExpanded] = useState(
+    () => typeof window === 'undefined' || window.innerWidth > 768
+  );
 
   useEffect(() => {
     loadConversations();
@@ -101,7 +104,7 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId, refr
               onClick={() => onSelectConversation(null)}
               title="New Chat"
             >
-              ✚
+              +
             </button>
           </>
         )}
@@ -163,7 +166,7 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId, refr
                     onClick={(e) => deleteConversation(conversation.id, e)}
                     title="Delete conversation"
                   >
-                    🗑️
+                    ×
                   </button>
                 </div>
               ))}

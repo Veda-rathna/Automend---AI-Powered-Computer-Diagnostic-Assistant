@@ -152,7 +152,7 @@ function CompatibilityChecker() {
 
     return (
       <div className="system-specs">
-        <h3>🖥️ Detected Hardware</h3>
+        <h3>Detected Hardware</h3>
         
         <div className="spec-section">
           <h4>Processor (CPU)</h4>
@@ -207,7 +207,7 @@ function CompatibilityChecker() {
 
         {systemSpecs.power_requirements && (
           <div className="spec-section power-section">
-            <h4>⚡ Power Requirements</h4>
+            <h4>Power Requirements</h4>
             <div className="spec-details">
               <p><strong>Estimated TDP:</strong> {systemSpecs.power_requirements.estimated_tdp_watts}W</p>
               <p><strong>Recommended PSU:</strong> {systemSpecs.power_requirements.recommended_psu_min}W - {systemSpecs.power_requirements.recommended_psu_ideal}W</p>
@@ -224,7 +224,7 @@ function CompatibilityChecker() {
 
     return (
       <div className="missing-fields">
-        <h3>📝 Additional Information Needed</h3>
+        <h3>Additional Information Needed</h3>
         <p className="info-text">
           Some hardware details couldn't be auto-detected. Please fill in the information below:
         </p>
@@ -302,7 +302,7 @@ function CompatibilityChecker() {
   return (
     <div className="compatibility-checker">
       <div className="page-header">
-        <h1>🔧 PC Upgrade Compatibility Checker</h1>
+        <h1>PC Upgrade Compatibility Checker</h1>
         <p>Check if upgrades are compatible with your system and get AI-powered recommendations</p>
       </div>
 
@@ -311,19 +311,19 @@ function CompatibilityChecker() {
           className={`tab ${activeTab === 'scan' ? 'active' : ''}`}
           onClick={() => setActiveTab('scan')}
         >
-          📊 Scan System
+          Scan System
         </button>
         <button
           className={`tab ${activeTab === 'check' ? 'active' : ''}`}
           onClick={() => setActiveTab('check')}
         >
-          ✅ Check Compatibility
+          Check Compatibility
         </button>
         <button
           className={`tab ${activeTab === 'recommend' ? 'active' : ''}`}
           onClick={() => setActiveTab('recommend')}
         >
-          💡 Get Recommendations
+          Get Recommendations
         </button>
       </div>
 
@@ -337,7 +337,7 @@ function CompatibilityChecker() {
                 onClick={scanHardware}
                 disabled={loading}
               >
-                {loading ? 'Scanning...' : '🔍 Scan My PC'}
+                {loading ? 'Scanning...' : 'Scan My PC'}
               </button>
               <p className="help-text">
                 This will auto-detect your hardware specifications
@@ -354,7 +354,7 @@ function CompatibilityChecker() {
           <div className="check-tab">
             {!systemSpecs ? (
               <div className="warning-box">
-                <p>⚠️ Please scan your system first in the "Scan System" tab</p>
+                <p>Please scan your system first in the "Scan System" tab</p>
               </div>
             ) : (
               <>
@@ -372,7 +372,7 @@ function CompatibilityChecker() {
                     onClick={checkCompatibility}
                     disabled={loading}
                   >
-                    {loading ? 'Analyzing...' : '🔍 Check Compatibility'}
+                    {loading ? 'Analyzing...' : 'Check Compatibility'}
                   </button>
                 </div>
 
@@ -380,7 +380,7 @@ function CompatibilityChecker() {
                   <div className={`result-box ${compatibilityResult.compatible ? 'success' : 'warning'}`}>
                     <div className="result-header">
                       <h3>
-                        {compatibilityResult.compatible ? '✅ Compatible!' : '⚠️ Compatibility Issues'}
+                        {compatibilityResult.compatible ? 'Compatible!' : 'Compatibility Issues'}
                       </h3>
                     </div>
                     <div className="result-content">
@@ -401,7 +401,7 @@ function CompatibilityChecker() {
           <div className="recommend-tab">
             {!systemSpecs ? (
               <div className="warning-box">
-                <p>⚠️ Please scan your system first in the "Scan System" tab</p>
+                <p>Please scan your system first in the "Scan System" tab</p>
               </div>
             ) : (
               <>
@@ -442,14 +442,14 @@ function CompatibilityChecker() {
                     onClick={getRecommendations}
                     disabled={loading}
                   >
-                    {loading ? 'Analyzing...' : '💡 Get Recommendations'}
+                    {loading ? 'Analyzing...' : 'Get Recommendations'}
                   </button>
                 </div>
 
                 {recommendations && (
                   <div className="result-box recommendations-result">
                     <div className="result-header">
-                      <h3>💡 Upgrade Recommendations</h3>
+                      <h3>Upgrade Recommendations</h3>
                     </div>
                     <div className="result-content">
                       <div className="recommendation-meta">

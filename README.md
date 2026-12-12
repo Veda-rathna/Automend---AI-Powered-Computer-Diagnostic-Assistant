@@ -36,6 +36,7 @@
 | 💬 | **Chat history** | Conversations are auto-saved and can be reopened or deleted from the sidebar. |
 | 📄 | **Downloadable reports** | Each diagnosis can be downloaded as a JSON report with all telemetry. |
 | 🟢 | **Backend status badge** | The navigation bar shows whether the backend is reachable. Hover it to see the AI fallback chain. |
+| 📱 | **Responsive design** | Works on phones, tablets and desktops, with a mobile menu, scroll animations and an interactive symptom preview on the home page. |
 | 🛡️ | **Crash-safe UI** | An error screen replaces blank pages, and unknown URLs show a "Page not found" page. |
 
 > [!TIP]
@@ -57,6 +58,17 @@
     <td><img src="docs/screenshots/about.png" alt="About page"><p align="center"><b>About</b></p></td>
   </tr>
 </table>
+
+<details>
+<summary><b>📱 Mobile screenshots</b></summary>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="230">
+  <img src="docs/screenshots/mobile-menu.png" alt="Mobile menu" width="230">
+  <img src="docs/screenshots/mobile-diagnosis.png" alt="Mobile diagnosis" width="230">
+</p>
+
+</details>
 
 ## 🚀 Quick start
 

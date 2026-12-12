@@ -6,46 +6,44 @@ const About = () => {
   const features = [
     {
       title: "AI-Powered Diagnostics",
-      description: "Advanced machine learning models analyze your PC's symptoms and provide accurate diagnoses in real-time."
+      description: "A language model (Google Gemini or a local LLaMA) reads your description and system data and explains the likely cause."
     },
     {
-      title: "Real-Time Monitoring",
-      description: "Continuous hardware monitoring tracks CPU, GPU, RAM, and storage health to detect issues before they become critical."
+      title: "System Telemetry",
+      description: "Collects CPU, GPU, memory, storage, network and display data that is relevant to the problem you describe."
     },
     {
-      title: "Pattern Recognition",
-      description: "Our AI learns from thousands of diagnostic cases to identify complex patterns and anomalies in system behavior."
+      title: "Offline Mode",
+      description: "If no AI service is available, a built-in rule engine still gives troubleshooting steps for common issues."
     },
     {
       title: "Interactive Chat",
-      description: "Conversational interface makes troubleshooting easy - just describe your problem in plain English."
+      description: "Describe the problem in your own words. Conversations are saved so you can come back to them."
     },
     {
       title: "Hardware Protection",
-      description: "Unique hardware fingerprinting system helps protect against unauthorized repairs and component swaps."
+      description: "An encrypted fingerprint of your components lets you check that nothing was swapped during a repair."
     },
     {
       title: "Detailed Reports",
-      description: "Comprehensive diagnostic reports with insights, recommendations, and step-by-step solutions."
+      description: "Download each diagnosis as a JSON report, including the system data it was based on."
     }
   ];
 
   const techStack = {
-    frontend: ["React", "React Router", "Axios", "Modern CSS3"],
+    frontend: ["React", "React Router", "Leaflet", "CSS"],
     backend: ["Django", "Django REST Framework", "AutoGen", "Python"],
-    ai: ["Multi-Agent System", "LLM Integration", "Pattern Analysis", "Anomaly Detection"],
-    infrastructure: ["SQLite Database", "CORS Support", "RESTful API", "WebSocket Support"]
+    ai: ["Google Gemini", "Local LLaMA (optional)", "Offline rule engine", "AutoGen (optional)"],
+    infrastructure: ["SQLite", "REST API", "psutil / WMI", "Leaflet maps"]
   };
 
   return (
     <div className="about-page">
       {/* Hero Section */}
       <div className="about-hero">
-        <div className="hero-badge">AI-Driven PC Diagnostics</div>
-        <h1>About Our Platform</h1>
+        <h1>About AutoMend</h1>
         <p className="about-subtitle">
-          Revolutionizing PC troubleshooting with artificial intelligence, 
-          providing instant, accurate diagnostics for all your hardware issues.
+          AutoMend helps you understand PC problems before you pay for a repair.
         </p>
       </div>
 
@@ -53,13 +51,12 @@ const About = () => {
       <div className="about-content">
         {/* Mission Section */}
         <div className="about-section">
-          <h2>Our Mission</h2>
+          <h2>Why we built it</h2>
           <p>
-            We're on a mission to democratize PC diagnostics and make expert-level troubleshooting 
-            accessible to everyone. By combining advanced AI technology with intuitive user experience, 
-            we empower users to understand and solve their PC issues quickly and confidently. No more 
-            expensive repair shop visits for simple problems - our AI assistant guides you every step 
-            of the way.
+            Many PC problems, such as a slow system, a driver crash or a full disk, can be fixed at
+            home in a few minutes. Others really do need a technician. AutoMend reads your system
+            data, tells you which case you are in, and gives clear next steps. If a repair is needed,
+            it shows an approximate cost and the nearest service centers.
           </p>
         </div>
 
@@ -156,34 +153,30 @@ const About = () => {
 
         {/* Why Choose Us */}
         <div className="about-section">
-          <h2>Why Choose Us</h2>
+          <h2>Principles</h2>
           <div className="benefits-grid">
             <div className="benefit-card">
-              <h3>Free & Accessible</h3>
+              <h3>Runs on your PC</h3>
               <p>
-                Our diagnostic service is completely free. No hidden costs, no subscriptions - 
-                just instant help when you need it.
+                The backend runs locally, so system data is collected on your own machine.
               </p>
             </div>
             <div className="benefit-card">
-              <h3>Expert AI</h3>
+              <h3>Honest answers</h3>
               <p>
-                Our multi-agent AI system is trained on thousands of real-world PC issues, 
-                providing expert-level diagnostics.
+                Every result says whether it came from Gemini, a local model or the offline engine.
               </p>
             </div>
             <div className="benefit-card">
-              <h3>Privacy First</h3>
+              <h3>Private by choice</h3>
               <p>
-                Your data stays private. We don't collect unnecessary information, and all 
-                diagnostics are processed securely.
+                Use a local LLaMA model if you don't want system data sent to a cloud service.
               </p>
             </div>
             <div className="benefit-card">
-              <h3>Always Learning</h3>
+              <h3>Clear costs</h3>
               <p>
-                Our AI continuously learns from new cases, improving accuracy and expanding 
-                its knowledge base every day.
+                Repair estimates are shown in rupees, so you know what to expect before visiting a shop.
               </p>
             </div>
           </div>
@@ -192,19 +185,16 @@ const About = () => {
         {/* Call to Action */}
         <div className="about-section cta-section">
           <div className="cta-content">
-            <h2>Ready to Diagnose Your PC?</h2>
+            <h2>Have a problem right now?</h2>
             <p>
-              Join thousands of users who have solved their PC issues with our AI assistant. 
-              Get started in seconds - no registration required.
+              Start a diagnosis. No account is needed.
             </p>
             <div className="cta-buttons">
               <Link to="/diagnosis" className="cta-button primary">
-                Start Free Diagnosis
-                <span className="arrow">→</span>
+                Start diagnosis
               </Link>
               <Link to="/hardware-protection" className="cta-button secondary">
-                Hardware Protection
-                <span className="arrow">→</span>
+                Hardware protection
               </Link>
             </div>
           </div>
@@ -213,8 +203,7 @@ const About = () => {
 
       {/* Footer */}
       <div className="about-footer">
-        <p>Built using cutting-edge AI technology</p>
-        <p className="version">Version 1.0.0 | Last Updated: November 2025</p>
+        <p className="version">AutoMend · Version 2.2.0 · MIT License</p>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@
 
 :root {
   /* Colors - Black & White Theme */
-  --color-black: #000000;
+  --color-black: var(--bg);
   --color-white: #ffffff;
   --color-gray-50: #fafafa;
   --color-gray-100: #f5f5f5;
@@ -12,15 +12,15 @@
   --color-gray-300: #d4d4d4;
   --color-gray-400: #a3a3a3;
   --color-gray-500: #737373;
-  --color-gray-600: #525252;
-  --color-gray-700: #404040;
-  --color-gray-800: #262626;
-  --color-gray-900: #171717;
+  --color-gray-600: var(--border-strong);
+  --color-gray-700: var(--border-strong);
+  --color-gray-800: var(--surface-2);
+  --color-gray-900: var(--surface);
   
   /* Borders */
   --border-thin: 1px solid var(--color-gray-300);
   --border-medium: 2px solid var(--color-gray-400);
-  --border-thick: 3px solid var(--color-white);
+  --border-thick: 1px solid var(--border);
   
   /* Border Radius */
   --radius-sm: 8px;
@@ -170,20 +170,16 @@
 }
 
 .about-section:hover {
-  background: var(--color-gray-800);
   border-color: var(--color-gray-600);
 }
 
 .about-section h2 {
   color: var(--color-white);
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--spacing-xl);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: -0.5px;
-  border-bottom: var(--border-thick);
-  padding-bottom: var(--spacing-md);
-  display: inline-block;
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  display: block;
 }
 
 .about-section p {

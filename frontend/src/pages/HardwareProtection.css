@@ -2,9 +2,9 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
-  font-family: 'Open Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: inherit;
   min-height: 100vh;
-  background: #000;
+  background: var(--bg);
 }
 
 .protection-header {
@@ -21,7 +21,7 @@
 
 .protection-header p {
   font-size: 1.1rem; /* 17.6px ≈ 18px - Body text range */
-  color: #888;
+  color: var(--text-muted);
   max-width: 800px;
   margin: 0 auto;
 }
@@ -30,7 +30,7 @@
   display: flex;
   gap: 10px;
   margin-bottom: 30px;
-  border-bottom: 2px solid #333;
+  border-bottom: 2px solid var(--border);
 }
 
 .tab-button {
@@ -39,7 +39,7 @@
   padding: 15px 30px;
   font-size: 1.1rem; /* 17.6px ≈ 18px - H3 range */
   cursor: pointer;
-  color: #888;
+  color: var(--text-muted);
   border-bottom: 3px solid transparent;
   transition: all 0.3s ease;
   font-weight: 600;
@@ -47,7 +47,7 @@
 
 .tab-button:hover {
   color: #fff;
-  background-color: #1a1a1a;
+  background-color: var(--surface);
 }
 
 .tab-button.active {
@@ -90,11 +90,11 @@
 }
 
 .info-card {
-  background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+  background: var(--surface);
   color: white;
   padding: 30px;
   border-radius: 15px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
@@ -112,7 +112,7 @@
   font-size: 1.05rem; /* 16.8px ≈ 17px - Body text */
   line-height: 1.6;
   margin-bottom: 20px;
-  color: #aaa;
+  color: var(--text-muted);
 }
 
 .info-list {
@@ -129,8 +129,8 @@
   padding: 12px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
-  border: 1px solid #333;
-  color: #ddd;
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .info-item .icon {
@@ -146,7 +146,7 @@
   border-radius: 8px;
   border-left: 4px solid #fff;
   margin-top: 15px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .warning-box .icon {
@@ -154,10 +154,10 @@
 }
 
 .action-card {
-  background: #1a1a1a;
+  background: var(--surface);
   padding: 30px;
   border-radius: 15px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
@@ -180,11 +180,11 @@
 .password-input {
   width: 100%;
   padding: 12px 15px;
-  border: 2px solid #333;
+  border: 2px solid var(--border);
   border-radius: 8px;
   font-size: 1rem; /* 16px - Input text */
   transition: all 0.3s ease;
-  background: #0a0a0a;
+  background: var(--bg);
   color: #fff;
 }
 
@@ -197,15 +197,15 @@
 .input-group small {
   display: block;
   margin-top: 5px;
-  color: #888;
+  color: var(--text-muted);
   font-size: 0.9rem; /* 14.4px ≈ 14px - Small text */
 }
 
 .primary-button {
   width: 100%;
   padding: 15px 30px;
-  background: #fff;
-  color: #000;
+  background: var(--accent);
+  color: #ffffff;
   border: none;
   border-radius: 10px;
   font-size: 1.1rem; /* 17.6px ≈ 18px - Button text (adjusted to 1rem or 0.875rem) */
@@ -226,8 +226,8 @@
 .primary-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  background: #333;
-  color: #666;
+  background: var(--border);
+  color: var(--text-muted);
 }
 
 .spinner {
@@ -259,9 +259,9 @@
   justify-content: center;
   gap: 10px;
   padding: 20px;
-  border: 2px dashed #555;
+  border: 2px dashed var(--border-strong);
   border-radius: 10px;
-  background: #0a0a0a;
+  background: var(--bg);
   cursor: pointer;
   transition: all 0.3s ease;
   font-weight: 600;
@@ -269,7 +269,7 @@
 }
 
 .file-upload-label:hover {
-  background: #1a1a1a;
+  background: var(--surface);
   border-color: #fff;
 }
 
@@ -297,7 +297,7 @@
 }
 
 .result-card.success {
-  background: #1a1a1a;
+  background: var(--surface);
   color: white;
   border: 1px solid #4a4a4a;
 }
@@ -305,7 +305,7 @@
 .result-card.error {
   background: #1a0a0a;
   color: white;
-  border: 1px solid #ff4444;
+  border: 1px solid var(--danger);
 }
 
 .result-card h3 {
@@ -319,7 +319,7 @@
   padding: 20px;
   border-radius: 10px;
   margin-bottom: 20px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .detail-row {
@@ -327,7 +327,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border);
 }
 
 .detail-row:last-child {
@@ -336,7 +336,7 @@
 
 .detail-row .label {
   font-weight: 600;
-  color: #aaa;
+  color: var(--text-muted);
 }
 
 .detail-row .value {
@@ -356,7 +356,7 @@
   width: 100%;
   padding: 15px;
   background: #fff;
-  color: #000;
+  color: var(--bg);
   border: none;
   border-radius: 10px;
   font-size: 1.1rem; /* 17.6px - Button (use 1rem or 0.875rem) */
@@ -375,7 +375,7 @@
   padding: 15px;
   border-radius: 8px;
   font-weight: 500;
-  border: 1px solid #ff4444;
+  border: 1px solid var(--danger);
   color: #ff6666;
 }
 
@@ -395,12 +395,12 @@
   padding: 25px;
   border-radius: 10px;
   text-align: center;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .summary-card.critical {
   background: rgba(255, 68, 68, 0.1);
-  border: 2px solid #ff4444;
+  border: 2px solid var(--danger);
 }
 
 .summary-number {
@@ -420,7 +420,7 @@
   padding: 20px;
   border-radius: 10px;
   margin-bottom: 25px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .file-info-section h4 {
@@ -435,12 +435,12 @@
   padding: 25px;
   border-radius: 10px;
   margin-bottom: 20px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .changes-section.critical-section {
   background: rgba(255, 68, 68, 0.1);
-  border: 2px solid #ff4444;
+  border: 2px solid var(--danger);
 }
 
 .changes-section h4 {
@@ -461,16 +461,16 @@
   padding: 20px;
   border-radius: 8px;
   margin-bottom: 15px;
-  border-left: 4px solid #666;
-  border: 1px solid #333;
-  border-left: 4px solid #666;
+  border-left: 4px solid var(--text-muted);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-muted);
 }
 
 .change-item.critical {
-  border-left-color: #ff4444;
+  border-left-color: var(--danger);
   background: rgba(255, 68, 68, 0.1);
-  border: 1px solid #ff4444;
-  border-left: 4px solid #ff4444;
+  border: 1px solid var(--danger);
+  border-left: 4px solid var(--danger);
 }
 
 .change-header {
@@ -504,8 +504,8 @@
   background: rgba(255, 255, 255, 0.05);
   border-radius: 5px;
   font-size: 0.95rem; /* 15.2px ≈ 1rem/16px - Body text */
-  border: 1px solid #333;
-  color: #ddd;
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .change-value strong {
@@ -515,7 +515,7 @@
 
 .change-message {
   font-style: italic;
-  color: #aaa;
+  color: var(--text-muted);
   margin-top: 10px;
 }
 
@@ -524,7 +524,7 @@
   padding: 40px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 10px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .no-changes-message .icon {

@@ -1,10 +1,10 @@
 .conversation-history {
   position: fixed;
   left: 0;
-  top: 80px; /* Start immediately after the navigation bar */
-  height: calc(100vh - 80px); /* Adjust height to account for nav bar */
-  background: #0a0a0a; /* Match application dark theme */
-  border-right: 1px solid #333; /* Match application border color */
+  top: var(--nav-height);
+  height: calc(100vh - var(--nav-height)); /* Adjust height to account for nav bar */
+  background: var(--bg); /* Match application dark theme */
+  border-right: 1px solid var(--border); /* Match application border color */
   transition: width 0.3s ease;
   z-index: 999; /* Slightly lower than nav bar */
   display: flex;
@@ -24,15 +24,15 @@
   display: flex;
   align-items: center;
   padding: 15px;
-  border-bottom: 1px solid #333; /* Match application border */
+  border-bottom: 1px solid var(--border); /* Match application border */
   gap: 10px;
-  background: #000; /* Pure black like main app */
+  background: var(--bg); /* Pure black like main app */
 }
 
 .toggle-button {
-  background: #1a1a1a; /* Match app dark background */
-  border: 1px solid #333; /* Match app border */
-  color: #888; /* Subtle gray text */
+  background: var(--surface); /* Match app dark background */
+  border: 1px solid var(--border); /* Match app border */
+  color: var(--text-muted); /* Subtle gray text */
   width: 30px;
   height: 30px;
   border-radius: 5px;
@@ -45,9 +45,9 @@
 }
 
 .toggle-button:hover {
-  background: #252525; /* Lighter on hover */
+  background: var(--surface-2); /* Lighter on hover */
   color: #fff;
-  border-color: #555;
+  border-color: var(--border-strong);
 }
 
 .history-header h3 {
@@ -59,8 +59,8 @@
 }
 
 .new-chat-button {
-  background: #1a1a1a; /* Dark background */
-  border: 1px solid #333;
+  background: var(--surface); /* Dark background */
+  border: 1px solid var(--border);
   color: #fff;
   width: 32px;
   height: 32px;
@@ -75,8 +75,8 @@
 }
 
 .new-chat-button:hover {
-  background: #252525;
-  border-color: #555;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   transform: scale(1.05);
 }
 
@@ -98,21 +98,21 @@
 }
 
 .conversation-list::-webkit-scrollbar-track {
-  background: #000;
+  background: var(--bg);
 }
 
 .conversation-list::-webkit-scrollbar-thumb {
-  background: #333;
+  background: var(--border);
   border-radius: 3px;
 }
 
 .conversation-list::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--border-strong);
 }
 
 .conversation-item {
-  background: #1a1a1a; /* Match app card background */
-  border: 1px solid #333; /* Match app border */
+  background: var(--surface); /* Match app card background */
+  border: 1px solid var(--border); /* Match app border */
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 8px;
@@ -125,14 +125,14 @@
 }
 
 .conversation-item:hover {
-  background: #252525; /* Lighter on hover */
-  border-color: #555;
+  background: var(--surface-2); /* Lighter on hover */
+  border-color: var(--border-strong);
   transform: translateX(3px);
 }
 
 .conversation-item.active {
-  background: #2a2a2a; /* Slightly lighter for active */
-  border-color: #666;
+  background: var(--surface-2); /* Slightly lighter for active */
+  border-color: var(--text-muted);
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.05);
 }
 
@@ -156,21 +156,21 @@
   align-items: center;
   gap: 10px;
   font-size: 0.6875rem; /* 11px - Extra small */
-  color: #666; /* Subtle gray */
+  color: var(--text-muted); /* Subtle gray */
   margin-bottom: 4px;
 }
 
 .message-count {
-  color: #888; /* Lighter gray for count */
+  color: var(--text-muted); /* Lighter gray for count */
 }
 
 .conversation-date {
-  color: #666;
+  color: var(--text-muted);
 }
 
 .last-message {
   font-size: 0.75rem; /* 12px - Small caption */
-  color: #666; /* Match subtle text */
+  color: var(--text-muted); /* Match subtle text */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -178,9 +178,9 @@
 }
 
 .delete-button {
-  background: #1a1a1a;
-  border: 1px solid #333;
-  color: #888;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   width: 28px;
   height: 28px;
   border-radius: 5px;
@@ -200,7 +200,7 @@
 
 .delete-button:hover {
   background: #2a1a1a; /* Subtle red tint */
-  border-color: #555;
+  border-color: var(--border-strong);
   color: #ff6b6b; /* Red on hover */
   transform: scale(1.1);
 }
@@ -214,15 +214,15 @@
   justify-content: center;
   padding: 30px 20px;
   text-align: center;
-  color: #666; /* Subtle gray */
+  color: var(--text-muted); /* Subtle gray */
   gap: 10px;
 }
 
 .spinner-small {
   width: 24px;
   height: 24px;
-  border: 3px solid #333;
-  border-top-color: #888;
+  border: 3px solid var(--border);
+  border-top-color: var(--text-muted);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -233,9 +233,9 @@
 
 .history-error button,
 .refresh-button {
-  background: #1a1a1a;
-  border: 1px solid #333;
-  color: #888;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   padding: 8px 16px;
   border-radius: 5px;
   cursor: pointer;
@@ -245,16 +245,16 @@
 
 .history-error button:hover,
 .refresh-button:hover {
-  background: #252525;
-  border-color: #555;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   color: #fff;
   transform: translateY(-2px);
 }
 
 .history-footer {
   padding: 10px;
-  border-top: 1px solid #333; /* Match app border */
-  background: #000;
+  border-top: 1px solid var(--border); /* Match app border */
+  background: var(--bg);
 }
 
 .refresh-button {
@@ -266,34 +266,36 @@
 }
 
 .history-empty {
-  color: #666;
+  color: var(--text-muted);
 }
 
 .history-empty p {
   margin: 0;
   font-size: 0.875rem; /* 14px - Standard UI */
   font-weight: 500;
-  color: #888;
+  color: var(--text-muted);
 }
 
 .history-empty small {
   font-size: 0.75rem; /* 12px - Small caption */
-  color: #666;
+  color: var(--text-muted);
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
   .conversation-history {
-    top: 140px; /* Match mobile nav height */
-    height: calc(100vh - 140px);
+    top: var(--nav-height);
+    height: calc(100dvh - var(--nav-height));
   }
-  
+
+  /* On phones the open sidebar slides over the chat as a drawer */
   .conversation-history.expanded {
-    width: 280px;
+    width: min(300px, 86vw);
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
   }
-  
+
   .conversation-history.collapsed {
-    width: 40px;
+    width: 48px;
   }
   
   .history-header {

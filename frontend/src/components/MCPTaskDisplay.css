@@ -1,9 +1,9 @@
 .mcp-task-display {
   margin: 20px 0;
   padding: 20px;
-  background: #1a1a1a;
+  background: var(--surface);
   border-radius: 12px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   color: #fff;
 }
@@ -29,32 +29,32 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #252525;
+  background: var(--surface-2);
   padding: 8px 16px;
   border-radius: 20px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   font-size: 0.95rem;
   font-weight: 500;
 }
 
 .stat-item.success {
-  border-color: #555;
-  background: #2a2a2a;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
 
 .stat-item.failed {
-  border-color: #555;
-  background: #2a2a2a;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
 
 .stat-item.total {
-  border-color: #555;
-  background: #2a2a2a;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
 
 .stat-label {
   opacity: 0.7;
-  color: #aaa;
+  color: var(--text-muted);
 }
 
 .stat-value {
@@ -70,31 +70,31 @@
 }
 
 .mcp-task-item {
-  background: #252525;
+  background: var(--surface-2);
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease;
-  border-left: 4px solid #555;
+  border-left: 4px solid var(--border-strong);
 }
 
 .mcp-task-item.success {
-  border-left-color: #ddd;
+  border-left-color: var(--text);
 }
 
 .mcp-task-item.failed {
-  border-left-color: #666;
+  border-left-color: var(--text-muted);
 }
 
 .mcp-task-item:hover {
-  background: #2a2a2a;
-  border-color: #444;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .mcp-task-item.expanded {
-  border-color: #555;
+  border-color: var(--border-strong);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 
@@ -125,10 +125,10 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  background: #333;
+  background: var(--border);
   color: #fff;
   border-radius: 50%;
-  border: 1px solid #444;
+  border: 1px solid var(--border-strong);
   font-weight: 700;
   font-size: 0.85rem;
 }
@@ -138,19 +138,19 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #333;
-  color: #aaa;
+  background: var(--border);
+  color: var(--text-muted);
 }
 
 .task-name {
   font-weight: 600;
   font-size: 1rem;
-  color: #e0e0e0;
+  color: var(--text);
   flex: 1;
 }
 
 .task-toggle {
-  color: #888;
+  color: var(--text-muted);
   font-weight: 700;
   font-size: 1.2rem;
   transition: transform 0.2s ease;
@@ -158,13 +158,13 @@
 
 .mcp-task-item.expanded .task-toggle {
   transform: rotate(0deg);
-  color: #aaa;
+  color: var(--text-muted);
 }
 
 .task-details {
   padding: 0 20px 20px 20px;
-  background: #1a1a1a;
-  border-top: 1px solid #333;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
   animation: slideDown 0.3s ease;
 }
 
@@ -189,7 +189,7 @@
 
 .section-label {
   font-weight: 700;
-  color: #aaa;
+  color: var(--text-muted);
   margin-bottom: 8px;
   font-size: 0.95rem;
   display: flex;
@@ -198,58 +198,58 @@
 }
 
 .section-content {
-  color: #e0e0e0;
+  color: var(--text);
   line-height: 1.6;
   padding: 12px;
-  background: #252525;
+  background: var(--surface-2);
   border-radius: 6px;
-  border-left: 3px solid #555;
+  border-left: 3px solid var(--border-strong);
 }
 
 .section-content.recommendation {
-  background: #2a2a2a;
+  background: var(--surface-2);
   border-left-color: #777;
 }
 
 .task-section.error .section-label {
-  color: #999;
+  color: var(--text-muted);
 }
 
 .task-section.error .section-content {
-  background: #2a2a2a;
-  border-left-color: #666;
+  background: var(--surface-2);
+  border-left-color: var(--text-muted);
 }
 
 .section-content.details {
-  background: #1a1a1a;
+  background: var(--surface);
   padding: 8px;
-  border: 1px solid #333;
+  border: 1px solid var(--border);
 }
 
 .section-content.details pre {
   margin: 0;
   font-family: 'Courier New', monospace;
   font-size: 0.85rem;
-  color: #aaa;
+  color: var(--text-muted);
   overflow-x: auto;
 }
 
 .task-timestamp {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--border);
   text-align: right;
 }
 
 .task-timestamp small {
-  color: #666;
+  color: var(--text-muted);
   font-size: 0.8rem;
 }
 
 .mcp-summary {
   margin-top: 20px;
-  background: #252525;
-  border: 1px solid #333;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 15px;
   cursor: pointer;
@@ -257,7 +257,7 @@
 
 .mcp-summary summary {
   font-weight: 600;
-  color: #aaa;
+  color: var(--text-muted);
   user-select: none;
   outline: none;
   display: flex;
@@ -272,12 +272,12 @@
 .mcp-summary pre {
   margin: 15px 0 0 0;
   padding: 15px;
-  background: #1a1a1a;
-  border: 1px solid #333;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 6px;
   overflow-x: auto;
   font-size: 0.85rem;
-  color: #e0e0e0;
+  color: var(--text);
   line-height: 1.5;
 }
 

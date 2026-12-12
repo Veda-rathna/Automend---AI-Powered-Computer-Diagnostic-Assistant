@@ -194,9 +194,9 @@ const DiagnosticChat = () => {
       if (err.name === 'AbortError') {
         setError('Request timed out after 10 minutes. The reasoning model is taking unusually long. This could mean: 1) The model is processing a very complex query, 2) The model server is overloaded. Please try: 1) A simpler question, 2) Restarting the model server, 3) Checking server logs for errors.');
       } else if (err.message === 'Failed to fetch') {
-        setError(`❌ Could not connect to the backend server. Please ensure: 1) Backend is running at ${API_BASE_URL}, 2) No firewall blocking the connection, 3) Check terminal for backend errors.`);
+        setError(`Could not connect to the backend server. Please ensure: 1) Backend is running at ${API_BASE_URL}, 2) No firewall blocking the connection, 3) Check terminal for backend errors.`);
       } else {
-        setError(`❌ Error: ${err.message}`);
+        setError(`Error: ${err.message}`);
       }
     } finally {
       setIsLoading(false);
@@ -344,8 +344,8 @@ const DiagnosticChat = () => {
       {messages.length === 0 && !isLoading && (
         <div className="welcome-screen">
           <div className="welcome-content">
-            <h1>AutoMend AI Diagnostic</h1>
-            <p>Describe your PC issue and I'll help you diagnose and fix it</p>
+            <h1>What's wrong with your PC?</h1>
+            <p>Describe the problem in your own words, or pick a common issue below.</p>
             <div className="example-prompts">
               <button 
                 className="example-prompt"
@@ -392,7 +392,6 @@ const DiagnosticChat = () => {
               {msg.isHardwareIssue && msg.hardwareIssueDetails && (
                 <div className="hardware-issue-alert">
                   <div className="hardware-alert-header">
-                    <span className="hardware-icon">⚠️</span>
                     <h4>Hardware Issue Detected</h4>
                   </div>
                   <p className="hardware-recommendation">
@@ -403,7 +402,6 @@ const DiagnosticChat = () => {
                       className="hardware-nav-btn service-center-btn"
                       onClick={() => navigate('/service-centers')}
                     >
-                      <span className="btn-icon">📍</span>
                       <div className="btn-content">
                         <span className="btn-label">
                           {msg.hardwareIssueDetails.navigation_options.service_center.label}
@@ -417,7 +415,6 @@ const DiagnosticChat = () => {
                       className="hardware-nav-btn hardware-protection-btn"
                       onClick={() => navigate('/hardware-protection')}
                     >
-                      <span className="btn-icon">🛡️</span>
                       <div className="btn-content">
                         <span className="btn-label">
                           {msg.hardwareIssueDetails.navigation_options.hardware_protection.label}
@@ -435,7 +432,6 @@ const DiagnosticChat = () => {
               {msg.type === 'assistant' && msg.repairCostEstimate && msg.repairCostEstimate.applies && (
                 <div className="repair-cost-card">
                   <div className="repair-cost-header">
-                    <span className="repair-cost-icon">💵</span>
                     <h4>Estimated Repair Cost</h4>
                   </div>
                   <p className="repair-cost-range">
@@ -455,11 +451,11 @@ const DiagnosticChat = () => {
                 <div className="message-actions">
                   {msg.aiProvider && <span className="provider-tag">via {msg.aiProvider}</span>}
                   <button type="button" className="message-action-btn" onClick={() => copyMessage(msg.content, index)}>
-                    {copiedIndex === index ? '✓ Copied' : '📋 Copy'}
+                    {copiedIndex === index ? '✓ Copied' : 'Copy'}
                   </button>
                   {msg.reportUrl && (
                     <a className="message-action-btn" href={`${API_BASE_URL}${msg.reportUrl}`} download>
-                      📄 Download report
+                      Download report
                     </a>
                   )}
                 </div>
