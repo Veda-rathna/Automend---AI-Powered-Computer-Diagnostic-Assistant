@@ -1,219 +1,141 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
 
+const features = [
+  {
+    title: 'Guided diagnosis',
+    description:
+      'Describe the problem in your own words. AutoMend reads live CPU, memory, disk, network and display data and explains the likely cause.',
+    link: '/diagnosis',
+    cta: 'Start a diagnosis',
+  },
+  {
+    title: 'Hardware or software',
+    description:
+      'Each result is classified, so you know whether a setting can fix it or the machine needs a technician, with an approximate repair cost.',
+    link: '/diagnosis',
+    cta: 'See how it works',
+  },
+  {
+    title: 'Hardware protection',
+    description:
+      'Save an encrypted fingerprint of your components before a repair and check afterwards that nothing was replaced.',
+    link: '/hardware-protection',
+    cta: 'Create a fingerprint',
+  },
+  {
+    title: 'Service centers',
+    description:
+      'Find authorised repair centers near you, filter by brand, and get directions or call in one click.',
+    link: '/service-centers',
+    cta: 'Find a center',
+  },
+  {
+    title: 'Upgrade checker',
+    description:
+      'Scan your specifications and check whether a new part will fit, or get suggestions for your budget.',
+    link: '/compatibility-checker',
+    cta: 'Check an upgrade',
+  },
+];
+
+const steps = [
+  { title: 'Describe the issue', text: 'For example, "the screen flickers after waking from sleep".' },
+  { title: 'System check', text: 'Telemetry relevant to the issue is collected on your PC.' },
+  { title: 'Get a clear answer', text: 'Root cause, fix steps, and cost if a repair is needed.' },
+];
+
+const commonIssues = [
+  'Slow performance',
+  'Blue screen errors',
+  'Screen flickering',
+  'Overheating',
+  'No sound',
+  'Wi-Fi drops',
+];
+
 const Home = () => {
-  const [activeCard, setActiveCard] = useState(null);
-  const [diagnosticsCount, setDiagnosticsCount] = useState(0);
-  const [issuesResolved, setIssuesResolved] = useState(0);
-  const [uptime, setUptime] = useState(0);
-
-  // Animated counters
-  useEffect(() => {
-    const diagnosticsTarget = 1247;
-    const issuesTarget = 982;
-    const uptimeTarget = 99.9;
-    
-    const duration = 2000; // 2 seconds
-    const steps = 60;
-    const stepTime = duration / steps;
-    
-    let currentStep = 0;
-    
-    const timer = setInterval(() => {
-      currentStep++;
-      const progress = currentStep / steps;
-      
-      setDiagnosticsCount(Math.floor(diagnosticsTarget * progress));
-      setIssuesResolved(Math.floor(issuesTarget * progress));
-      setUptime(parseFloat((uptimeTarget * progress).toFixed(1)));
-      
-      if (currentStep >= steps) {
-        clearInterval(timer);
-      }
-    }, stepTime);
-    
-    return () => clearInterval(timer);
-  }, []);
-
-  const commonIssues = [
-    { id: 1, title: "Screen Flickering", severity: "high", count: 156 },
-    { id: 2, title: "Slow Performance", severity: "medium", count: 243 },
-    { id: 3, title: "Blue Screen (BSOD)", severity: "critical", count: 89 },
-    { id: 4, title: "Overheating Issues", severity: "high", count: 127 },
-    { id: 5, title: "Audio Problems", severity: "medium", count: 98 },
-    { id: 6, title: "Network Connectivity", severity: "medium", count: 134 }
-  ];
-
-  const capabilities = [
-    {
-      title: "Real-time Hardware Monitoring",
-      description: "Continuous tracking of CPU, GPU, RAM, and storage health",
-      metrics: ["Temperature", "Usage", "Performance", "Errors"]
-    },
-    {
-      title: "AI-Powered Diagnostics",
-      description: "Advanced machine learning models analyze system behavior",
-      metrics: ["Pattern Recognition", "Anomaly Detection", "Predictive Analysis", "Root Cause"]
-    },
-    {
-      title: "Interactive Troubleshooting",
-      description: "Step-by-step guided solutions with visual feedback",
-      metrics: ["Chat Interface", "Visual Guides", "Live Updates", "Success Rate"]
-    }
-  ];
-
   return (
     <div className="home-page">
-      {/* Hero Section with Live Stats */}
-      <div className="hero-section">
-        <div className="hero-content">
-          <div className="status-badge">
-            <span className="status-dot"></span>
-            AI System Online
-          </div>
-          
-          <h1 className="hero-title">
-            <span className="gradient-text">Intelligent</span> PC Diagnostics
-            <br />
-            <span className="subtitle-text">Powered by Advanced AI</span>
-          </h1>
-          
-          <p className="hero-subtitle">
-            Get instant, accurate diagnosis of your PC issues with our AI assistant. 
-            From hardware failures to performance problems, we've got you covered.
+      <section className="home-hero">
+        <div className="home-hero-text">
+          <p className="home-eyebrow">PC diagnostics</p>
+          <h1>Find out what's wrong with your PC, and how to fix it.</h1>
+          <p className="home-lead">
+            AutoMend checks your system, tells you whether the problem is hardware or software,
+            and gives step-by-step fixes with an estimated repair cost.
           </p>
-          
-          <div className="hero-buttons">
-            <Link to="/diagnosis" className="btn btn-primary btn-glow">
-              <span>Start Free Diagnosis</span>
-              <span className="btn-icon">→</span>
-            </Link>
-            <Link to="/hardware-protection" className="btn btn-secondary">
-              <span>Hardware Protection</span>
-            </Link>
+          <div className="home-actions">
+            <Link to="/diagnosis" className="btn btn-primary">Start diagnosis</Link>
+            <Link to="/service-centers" className="btn btn-secondary">Find a service center</Link>
           </div>
-
-          {/* Live Stats */}
-          <div className="live-stats">
-            <div className="stat-item">
-              <div className="stat-number">{diagnosticsCount.toLocaleString()}</div>
-              <div className="stat-label">Diagnostics Performed</div>
-            </div>
-            <div className="stat-divider"></div>
-            <div className="stat-item">
-              <div className="stat-number">{issuesResolved.toLocaleString()}</div>
-              <div className="stat-label">Issues Resolved</div>
-            </div>
-            <div className="stat-divider"></div>
-            <div className="stat-item">
-              <div className="stat-number">{uptime}%</div>
-              <div className="stat-label">Uptime</div>
-            </div>
+          <div className="home-issues">
+            <span className="home-issues-label">Common issues:</span>
+            {commonIssues.map((issue) => (
+              <Link key={issue} to="/diagnosis" className="home-issue-chip">{issue}</Link>
+            ))}
           </div>
         </div>
-        
-        {/* Interactive Visual */}
-        <div className="hero-visual">
-          <div className="ai-visualization">
-            <div className="pulse-ring"></div>
-            <div className="pulse-ring delay-1"></div>
-            <div className="pulse-ring delay-2"></div>
-            <div className="ai-core">
-              <div className="core-text">AI</div>
-            </div>
+
+        {/* Static preview of a diagnosis result */}
+        <div className="home-preview" aria-hidden="true">
+          <div className="preview-header">
+            <span className="preview-title">Diagnosis summary</span>
+            <span className="preview-tag preview-tag-warning">Hardware</span>
           </div>
-          
-          <div className="floating-indicators">
-            <div className="indicator indicator-1">
-              <span className="indicator-label">CPU Health</span>
-              <div className="progress-bar">
-                <div className="progress-fill" style={{width: '94%'}}></div>
-              </div>
-            </div>
-            <div className="indicator indicator-2">
-              <span className="indicator-label">GPU Status</span>
-              <div className="progress-bar">
-                <div className="progress-fill" style={{width: '88%'}}></div>
-              </div>
-            </div>
-            <div className="indicator indicator-3">
-              <span className="indicator-label">Memory OK</span>
-              <div className="progress-bar">
-                <div className="progress-fill" style={{width: '96%'}}></div>
-              </div>
-            </div>
+          <dl className="preview-list">
+            <div><dt>Issue</dt><dd>Horizontal lines on laptop screen</dd></div>
+            <div><dt>Likely cause</dt><dd>Display cable or LCD panel</dd></div>
+            <div><dt>GPU temperature</dt><dd>48 °C (normal)</dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+          </dl>
+          <div className="preview-cost">
+            <span>Estimated repair</span>
+            <strong>₹7,000 – ₹35,000</strong>
+          </div>
+          <div className="preview-footer">
+            <span className="preview-button">Find service centers</span>
+            <span className="preview-button preview-button-ghost">Download report</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Common Issues Section */}
-      <div className="common-issues-section">
-        <h2 className="section-title">
-          <span className="title-accent">Popular</span> Issues We Diagnose
-        </h2>
-        
-        <div className="issues-grid">
-          {commonIssues.map((issue) => (
-            <div 
-              key={issue.id}
-              className={`issue-card ${activeCard === issue.id ? 'active' : ''}`}
-              onMouseEnter={() => setActiveCard(issue.id)}
-              onMouseLeave={() => setActiveCard(null)}
-            >
-              <div className="issue-header">
-                <h3>{issue.title}</h3>
-                <span className={`severity-badge ${issue.severity}`}>
-                  {issue.severity}
-                </span>
+      <section className="home-section">
+        <h2>How it works</h2>
+        <ol className="home-steps">
+          {steps.map((step, index) => (
+            <li key={step.title}>
+              <span className="step-number">{index + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </div>
-              <div className="issue-stats">
-                <span className="issue-count">{issue.count} cases resolved</span>
-                <span className="issue-action">Diagnose →</span>
-              </div>
-            </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="home-section">
+        <h2>What you can do</h2>
+        <div className="home-features">
+          {features.map((feature) => (
+            <Link key={feature.title} to={feature.link} className="feature-card">
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+              <span className="feature-link">{feature.cta} →</span>
+            </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Capabilities Section */}
-      <div className="capabilities-section">
-        <h2 className="section-title">
-          <span className="title-accent">Our</span> AI Capabilities
-        </h2>
-        
-        <div className="capabilities-grid">
-          {capabilities.map((cap, index) => (
-            <div key={index} className="capability-card">
-              <div className="capability-number">{String(index + 1).padStart(2, '0')}</div>
-              <h3>{cap.title}</h3>
-              <p>{cap.description}</p>
-              <div className="metrics-list">
-                {cap.metrics.map((metric, idx) => (
-                  <span key={idx} className="metric-tag">{metric}</span>
-                ))}
-              </div>
-            </div>
-          ))}
+      <section className="home-cta">
+        <div>
+          <h2>Have a problem right now?</h2>
+          <p>A diagnosis usually takes under a minute.</p>
         </div>
-      </div>
-
-      {/* CTA Banner */}
-      <div className="cta-banner">
-        <div className="cta-content">
-          <h2>Ready to diagnose your PC?</h2>
-          <p>Our AI is standing by to help you identify and solve any hardware issue</p>
-          <Link to="/diagnosis" className="btn btn-cta">
-            Launch Diagnostic Chat
-            <span className="btn-icon">→</span>
-          </Link>
-        </div>
-        <div className="cta-decoration">
-          <div className="deco-circle"></div>
-          <div className="deco-circle"></div>
-          <div className="deco-circle"></div>
-        </div>
-      </div>
+        <Link to="/diagnosis" className="btn btn-primary">Start diagnosis</Link>
+      </section>
     </div>
   );
 };

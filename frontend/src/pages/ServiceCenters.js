@@ -186,7 +186,7 @@ const ServiceCenters = () => {
     <div className="service-centers-container">
       {error && (
         <div className="error-banner">
-          <span>⚠️ {error}</span>
+          <span>{error}</span>
           {locationPermission === 'denied' && (
             <button onClick={retryLocation} className="retry-location-btn">Retry location</button>
           )}
@@ -261,7 +261,7 @@ const ServiceCenters = () => {
                 <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
                   <Popup>
                     <div className="popup-content">
-                      <strong>📍 Your Location</strong>
+                      <strong>Your Location</strong>
                     </div>
                   </Popup>
                 </Marker>
@@ -294,8 +294,8 @@ const ServiceCenters = () => {
                   <div className="popup-content">
                     <h3>{center.brand}</h3>
                     <p className="center-name">{center.name}</p>
-                    <p className="center-distance">📍 {center.distance_km} km away</p>
-                    <p className="center-phone">📞 {center.phone}</p>
+                    <p className="center-distance">{center.distance_km} km away</p>
+                    <p className="center-phone">{center.phone}</p>
                     <button
                       onClick={() => handleDirections(center)}
                       className="directions-btn-popup"
@@ -318,7 +318,7 @@ const ServiceCenters = () => {
           <div className="centers-list">
             {filteredCenters.length === 0 ? (
               <div className="no-results">
-                <p>🔍 No service centers found within {radiusKm}km</p>
+                <p>No service centers found within {radiusKm}km</p>
                 <p className="hint">Try increasing the search radius</p>
               </div>
             ) : (
@@ -341,15 +341,12 @@ const ServiceCenters = () => {
                   
                   <div className="center-details">
                     <div className="detail-row">
-                      <span className="icon">📍</span>
                       <span className="text">{center.address}</span>
                     </div>
                     <div className="detail-row">
-                      <span className="icon">🏙️</span>
                       <span className="text">{center.city}</span>
                     </div>
                     <div className="detail-row">
-                      <span className="icon">📞</span>
                       <span className="text">{center.phone}</span>
                     </div>
                   </div>
@@ -362,7 +359,7 @@ const ServiceCenters = () => {
                       }}
                       className="action-btn call-btn"
                     >
-                      📞 Call
+                      Call
                     </button>
                     <button
                       onClick={(e) => {
@@ -371,7 +368,7 @@ const ServiceCenters = () => {
                       }}
                       className="action-btn directions-btn"
                     >
-                      🗺️ Directions
+                      Directions
                     </button>
                   </div>
                 </div>

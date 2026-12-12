@@ -49,7 +49,7 @@ const Layout = ({ children }) => {
     <div className="layout">
       <header className="top-nav">
         <div className="nav-brand">
-          <h1>AutoMend</h1>
+          <h1><span className="nav-logo">A</span>AutoMend</h1>
         </div>
         
         <nav className="nav-links">

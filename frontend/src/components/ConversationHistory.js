@@ -101,7 +101,7 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId, refr
               onClick={() => onSelectConversation(null)}
               title="New Chat"
             >
-              ✚
+              +
             </button>
           </>
         )}
@@ -163,7 +163,7 @@ const ConversationHistory = ({ onSelectConversation, currentConversationId, refr
                     onClick={(e) => deleteConversation(conversation.id, e)}
                     title="Delete conversation"
                   >
-                    🗑️
+                    ×
                   </button>
                 </div>
               ))}

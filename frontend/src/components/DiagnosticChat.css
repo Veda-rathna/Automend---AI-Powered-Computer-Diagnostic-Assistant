@@ -4,7 +4,7 @@
   flex-direction: row;
   height: 100%;
   width: 100%;
-  background: #000;
+  background: var(--bg);
   position: relative;
 }
 
@@ -49,7 +49,7 @@
 
 .welcome-content p {
   font-size: 1rem; /* 16px - Body text */
-  color: #888;
+  color: var(--text-muted);
   margin-bottom: 32px;
 }
 
@@ -63,10 +63,10 @@
 
 .example-prompt {
   padding: 16px;
-  background: #1a1a1a;
-  border: 1px solid #333;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  color: #aaa;
+  color: var(--text-muted);
   font-size: 0.875rem; /* 14px - UI element */
   cursor: pointer;
   transition: all 0.2s ease;
@@ -74,8 +74,8 @@
 }
 
 .example-prompt:hover {
-  background: #252525;
-  border-color: #555;
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   color: #fff;
 }
 
@@ -128,7 +128,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #1a1a1a;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +139,7 @@
 }
 
 .message.user .message-avatar {
-  background: #333;
+  background: var(--border);
 }
 
 .message-body {
@@ -158,20 +158,20 @@
 
 .message.user .message-content {
   color: #fff;
-  background: #2a2a2a;
+  background: var(--surface-2);
   padding: 12px 16px;
   border-radius: 18px;
   border-bottom-right-radius: 4px;
 }
 
 .message.assistant .message-content {
-  color: #e0e0e0;
+  color: var(--text);
 
   padding: 12px 16px;
   border-radius: 18px;
   border-bottom-left-radius: 4px;
   font-size: 1rem; /* 16px - Body text */
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: inherit;
 }
 
 /* Typing Indicator - Circular Spinner */
@@ -185,8 +185,8 @@
 .typing-indicator .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(0, 255, 0, 0.1);
-  border-top: 2px solid #00ff00;
+  border: 2px solid rgba(47, 111, 237, 0.1);
+  border-top: 2px solid var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   flex-shrink: 0;
@@ -204,20 +204,20 @@
 .processing-info {
   display: inline;
   font-size: 0.75rem; /* 12px - Small caption */
-  color: #888;
+  color: var(--text-muted);
   font-style: italic;
 }
 
 .message-metadata {
   margin-top: 8px;
   font-size: 0.75rem; /* 12px - Small metadata */
-  color: #666;
+  color: var(--text-muted);
 }
 
 /* Error Message */
 .error-message {
   background: #2a1a1a;
-  border: 1px solid #ff4444;
+  border: 1px solid var(--danger);
   color: #ff6666;
   padding: 12px 16px;
   border-radius: 8px;
@@ -235,7 +235,7 @@
   max-width: 1100px;
   width: calc(100% - 320px); /* Account for sidebar width */
   margin: 0 auto;
-  background: linear-gradient(to top, #000 80%, rgba(0, 0, 0, 0.95) 100%);
+  background: linear-gradient(to top, var(--bg) 80%, rgba(0, 0, 0, 0.95) 100%);
   z-index: 10;
   box-sizing: border-box;
   transition: left 0.3s ease, width 0.3s ease;
@@ -251,15 +251,15 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  background: #1a1a1a;
-  border: 1px solid #333;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 24px;
   padding: 12px 16px;
   transition: all 0.2s ease;
 }
 
 .input-container:focus-within {
-  border-color: #555;
+  border-color: var(--border-strong);
   background: #202020;
 }
 
@@ -278,14 +278,14 @@
 }
 
 .chat-input-form textarea::placeholder {
-  color: #666;
+  color: var(--text-muted);
 }
 
 .chat-input-form button {
   width: 32px;
   height: 32px;
   background: #fff;
-  color: #000;
+  color: var(--bg);
   border: none;
   border-radius: 50%;
   display: flex;
@@ -297,13 +297,13 @@
 }
 
 .chat-input-form button:hover:not(:disabled) {
-  background: #e0e0e0;
+  background: var(--text);
   transform: scale(1.05);
 }
 
 .chat-input-form button:disabled {
-  background: #333;
-  color: #666;
+  background: var(--border);
+  color: var(--text-muted);
   cursor: not-allowed;
   transform: scale(1);
 }
@@ -360,12 +360,12 @@
 
 .message-content em {
   font-style: italic;
-  color: #ccc;
+  color: var(--text);
 }
 
 .message-content code {
-  background: #2a2a2a;
-  color: #4ade80;
+  background: var(--surface-2);
+  color: var(--accent-text);
   padding: 2px 8px;
   border-radius: 4px;
   font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
@@ -373,8 +373,8 @@
 }
 
 .message-content pre {
-  background: #1a1a1a;
-  border: 1px solid #333;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
   margin: 12px 0;
@@ -385,25 +385,25 @@
   background: transparent;
   padding: 0;
   font-size: 0.8125rem; /* 13px - Code block */
-  color: #e0e0e0;
+  color: var(--text);
 }
 
 .message-content blockquote {
-  border-left: 4px solid #4ade80;
+  border-left: 4px solid var(--accent-text);
   padding-left: 16px;
   margin: 12px 0;
-  color: #ccc;
+  color: var(--text);
   font-style: italic;
 }
 
 .message-content hr {
   border: none;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--border);
   margin: 20px 0;
 }
 
 .message-content a {
-  color: #4ade80;
+  color: var(--accent-text);
   text-decoration: none;
   transition: color 0.2s;
 }
@@ -429,12 +429,12 @@
 }
 
 .chat-messages::-webkit-scrollbar-thumb {
-  background: #333;
+  background: var(--border);
   border-radius: 3px;
 }
 
 .chat-messages::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--border-strong);
 }
 
 /* Responsive Design */
@@ -500,10 +500,10 @@
 .hardware-issue-alert {
   margin-top: 20px;
   padding: 20px;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d1810 100%);
-  border: 2px solid #ff6b35;
+  background: var(--surface);
+  border: 1px solid rgba(245, 177, 76, 0.5);
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.2);
+  box-shadow: 0 4px 20px rgba(245, 177, 76, 0.08);
 }
 
 .hardware-alert-header {
@@ -530,7 +530,7 @@
 .hardware-alert-header h4 {
   font-size: 1.125rem; /* 18px */
   font-weight: 600;
-  color: #ff6b35;
+  color: var(--warning);
   margin: 0;
 }
 
@@ -544,7 +544,7 @@
 .repair-cost-card {
   margin-top: 16px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, #102218 0%, #133124 100%);
+  background: #102218;
   border: 1px solid #2f855a;
   border-radius: 10px;
 }
@@ -600,7 +600,7 @@
   gap: 16px;
   padding: 16px 20px;
   background: #1f1f1f;
-  border: 2px solid #333;
+  border: 2px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -615,13 +615,13 @@
 }
 
 .service-center-btn:hover {
-  background: linear-gradient(135deg, #1a472a 0%, #2d5f3d 100%);
+  background: #1a472a;
   border-color: #10b981;
 }
 
 .hardware-protection-btn:hover {
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-  border-color: #60a5fa;
+  background: #1e3a8a;
+  border-color: var(--accent-text);
 }
 
 .hardware-nav-btn .btn-icon {
@@ -655,7 +655,7 @@
 }
 
 .hardware-protection-btn:hover .btn-label {
-  color: #60a5fa;
+  color: var(--accent-text);
 }
 
 /* Responsive adjustments */

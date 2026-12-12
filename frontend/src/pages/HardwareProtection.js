@@ -124,7 +124,7 @@ const HardwareProtection = () => {
   return (
     <div className="hardware-protection-container">
       <div className="protection-header">
-        <h1>🔐 Hardware Protection</h1>
+        <h1>Hardware Protection</h1>
         <p>Create and analyze encrypted hardware hash files to detect unauthorized component changes</p>
       </div>
 
@@ -196,7 +196,6 @@ const HardwareProtection = () => {
                     </>
                   ) : (
                     <>
-                      <span>🔐</span>
                       Generate Hardware Hash File
                     </>
                   )}
@@ -208,7 +207,7 @@ const HardwareProtection = () => {
               <div className={`result-card ${generateResult.success ? 'success' : 'error'}`}>
                 {generateResult.success ? (
                   <>
-                    <h3>✅ Hardware Hash File Generated Successfully!</h3>
+                    <h3>Hardware Hash File Generated Successfully!</h3>
                     <div className="result-details">
                       <div className="detail-row">
                         <span className="label">Filename:</span>
@@ -234,12 +233,12 @@ const HardwareProtection = () => {
                       </div>
                     </div>
                     <button onClick={handleDownload} className="download-button">
-                      📥 Download Hardware Hash File
+                      Download Hardware Hash File
                     </button>
                   </>
                 ) : (
                   <>
-                    <h3>❌ Failed to Generate Hardware Hash</h3>
+                    <h3>Failed to Generate Hardware Hash</h3>
                     <p className="error-message">{generateResult.error}</p>
                   </>
                 )}
@@ -357,7 +356,7 @@ const HardwareProtection = () => {
 
                     {analyzeResult.comparison.changes_detected.length > 0 && (
                       <div className="changes-section critical-section">
-                        <h4>🚨 Critical Changes (Permanent Components)</h4>
+                        <h4>Critical Changes (Permanent Components)</h4>
                         <p className="warning-text">These components should NEVER change!</p>
                         {analyzeResult.comparison.changes_detected.map((change, index) => (
                           <div key={index} className="change-item critical">
@@ -409,14 +408,13 @@ const HardwareProtection = () => {
 
                     {analyzeResult.comparison.overall_status === 'unchanged' && (
                       <div className="no-changes-message">
-                        <span className="icon">✅</span>
                         <p>All hardware components match the original configuration. No unauthorized changes detected.</p>
                       </div>
                     )}
                   </>
                 ) : (
                   <>
-                    <h3>❌ Failed to Analyze Hardware Hash</h3>
+                    <h3>Failed to Analyze Hardware Hash</h3>
                     <p className="error-message">{analyzeResult.error}</p>
                     <small>Please check the password and ensure the file is a valid hardware hash file.</small>
                   </>
