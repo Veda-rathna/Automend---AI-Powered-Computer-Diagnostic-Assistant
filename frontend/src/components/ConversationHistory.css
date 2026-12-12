@@ -284,16 +284,18 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .conversation-history {
-    top: 140px; /* Match mobile nav height */
-    height: calc(100vh - 140px);
+    top: var(--nav-height);
+    height: calc(100dvh - var(--nav-height));
   }
-  
+
+  /* On phones the open sidebar slides over the chat as a drawer */
   .conversation-history.expanded {
-    width: 280px;
+    width: min(300px, 86vw);
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
   }
-  
+
   .conversation-history.collapsed {
-    width: 40px;
+    width: 48px;
   }
   
   .history-header {

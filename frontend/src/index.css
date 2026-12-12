@@ -6,7 +6,8 @@
 
 /* Design tokens */
 :root {
-  --nav-height: 60px;
+  --nav-height: 64px;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --bg: #0d1017;
   --surface: #141823;
   --surface-2: #1b2030;
@@ -52,4 +53,60 @@ code {
 
 * {
   box-sizing: border-box;
+}
+
+/* Scroll-reveal animation (see hooks/useReveal.js) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page enter animation on route change */
+.page-transition {
+  animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Opacity only: a transform here would break position: fixed children (chat input) */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Headings use the display font everywhere */
+h1, h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+img, svg {
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(47, 111, 237, 0.45);
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
 }

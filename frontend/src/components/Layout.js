@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
 import './Layout.css';
 
@@ -39,69 +39,74 @@ const BackendStatus = () => {
       title={chain ? `AI fallback chain: ${chain.join(' → ')}` : `Backend: ${API_BASE_URL}`}
     >
       <span className="status-dot" />
-      {label}
+      <span className="status-text">{label}</span>
     </div>
   );
 };
 
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/diagnosis', label: 'Diagnosis' },
+  { to: '/hardware-protection', label: 'Hardware Protection' },
+  { to: '/service-centers', label: 'Service Centers' },
+  { to: '/compatibility-checker', label: 'Upgrade Checker' },
+  { to: '/about', label: 'About' },
+];
+
 const Layout = ({ children }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  // Close the mobile menu after navigating
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   return (
     <div className="layout">
-      <header className="top-nav">
-        <div className="nav-brand">
-          <h1><span className="nav-logo">A</span>AutoMend</h1>
-        </div>
-        
-        <nav className="nav-links">
-          <NavLink 
-            to="/" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-            end
-          >
-            <span className="nav-text">Home</span>
-          </NavLink>
-          
-          <NavLink 
-            to="/diagnosis" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-          >
-            <span className="nav-text">Diagnosis</span>
-          </NavLink>
-          
-          <NavLink 
-            to="/hardware-protection" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-          >
-            <span className="nav-text">Hardware Protection</span>
-          </NavLink>
-          
-          <NavLink 
-            to="/service-centers" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-          >
-            <span className="nav-text">Service Centers</span>
-          </NavLink>
-          
-          <NavLink 
-            to="/compatibility-checker" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-          >
-            <span className="nav-text">Upgrade Checker</span>
-          </NavLink>
-          
-          <NavLink 
-            to="/about" 
-            className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-          >
-            <span className="nav-text">About</span>
-          </NavLink>
+      <header className={`top-nav ${menuOpen ? 'menu-open' : ''}`}>
+        <NavLink to="/" className="nav-brand" aria-label="AutoMend home">
+          <span className="nav-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.5 5.5a4 4 0 00-5 5L4 16l4 4 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z" />
+            </svg>
+          </span>
+          <span className="nav-name">AutoMend</span>
+        </NavLink>
+
+        <nav id="main-nav" className="nav-links" aria-label="Main">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            >
+              <span className="nav-text">{item.label}</span>
+            </NavLink>
+          ))}
         </nav>
 
         <BackendStatus />
+
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </header>
-      
+
       <main className="main-content">
-        {children}
+        <div className="page-transition" key={location.pathname}>
+          {children}
+        </div>
       </main>
     </div>
   );

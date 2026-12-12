@@ -56,3 +56,133 @@
   cursor: pointer;
   text-decoration: none;
 }
+
+/* ---------- Shared responsive rules for tool pages ---------- */
+
+/* Page titles scale with the screen */
+.protection-header h1,
+.compatibility-checker .page-header h1,
+.about-hero h1 {
+  font-size: clamp(28px, 6vw, 44px) !important;
+  line-height: 1.15;
+}
+
+.protection-header p,
+.compatibility-checker .page-header p,
+.about-subtitle {
+  font-size: clamp(15px, 2.2vw, 18px) !important;
+}
+
+/* Tabs: a tidy segmented control */
+.protection-tabs,
+.compatibility-checker .tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.protection-tabs::-webkit-scrollbar,
+.compatibility-checker .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.protection-tabs .tab-button,
+.compatibility-checker .tabs .tab {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: max-content;
+  display: block !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border: none !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-size: 14px !important;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.protection-tabs .tab-button::after,
+.compatibility-checker .tabs .tab::after {
+  display: none !important;
+}
+
+.protection-tabs .tab-button:hover,
+.compatibility-checker .tabs .tab:hover {
+  color: var(--text) !important;
+}
+
+.protection-tabs .tab-button.active,
+.compatibility-checker .tabs .tab.active {
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(47, 111, 237, 0.35);
+}
+
+/* Cards lift slightly on hover */
+.hardware-card,
+.benefit-card,
+.feature-card,
+.service-center-card,
+.center-card {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hardware-card:hover,
+.benefit-card:hover,
+.feature-card:hover,
+.center-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+/* Buttons press feedback */
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 768px) {
+  .hardware-protection-container,
+  .compatibility-checker,
+  .about-page {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .hardware-protection-container .tab-content {
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .protection-content,
+  .generate-section,
+  .analyze-section,
+  .about-section,
+  .about-hero {
+    padding: 18px !important;
+  }
+
+  .generate-info,
+  .generate-form,
+  .info-card,
+  .action-card,
+  .form-card {
+    padding: 16px !important;
+  }
+
+  .about-section {
+    margin-bottom: 20px !important;
+  }
+}
