@@ -1,94 +1,109 @@
 """
 Google Gemini LLM Provider
 
-Implements LLM provider interface using Google's Gemini API via Google AI Studio.
+Implements the LLM provider interface using Google's Gemini API (Google AI Studio).
+
+Uses the current ``google-genai`` SDK. If only the older, deprecated
+``google-generativeai`` package is installed it is used instead, so existing
+setups keep working.
 """
 
+import logging
 import os
-from typing import Dict, Any
-import google.generativeai as genai
+from typing import Any, Dict
+
 from .base import LLMProvider
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 
 
 class GeminiProvider(LLMProvider):
-    """
-    Google Gemini API provider implementation.
-    
-    Uses the google-generativeai library to interact with Gemini models.
-    Requires GEMINI_API_KEY environment variable to be set.
-    """
-    
+    """Google Gemini API provider. Requires the GEMINI_API_KEY environment variable."""
+
     def __init__(self):
-        """Initialize the Gemini provider with API key and model configuration."""
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if not api_key or api_key.startswith("your_"):
             raise ValueError(
-                "GEMINI_API_KEY environment variable is not set. "
-                "Please configure your Google AI Studio API key in the .env file."
+                "GEMINI_API_KEY is not set. Add your Google AI Studio API key to backend/.env."
             )
-        
-        # Configure the Gemini API
-        genai.configure(api_key=api_key)
-        
-        # Get model name from environment or use default
-        self.model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        
-        # Initialize the model
-        self.model = genai.GenerativeModel(self.model_name)
-        
-        print(f"[SUCCESS] Google Gemini provider initialized with model: {self.model_name}")
-    
-    def complete(self, prompt: str, temperature: float = 0.7, max_tokens: int = 4000) -> Dict[str, Any]:
-        """
-        Generate a completion using Google Gemini.
-        
-        Args:
-            prompt: The input prompt (combines system + user messages)
-            temperature: Sampling temperature (0.0 to 1.0)
-            max_tokens: Maximum number of tokens to generate
-            
-        Returns:
-            Dictionary with completion results
-        """
+
+        self.model_name = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
+        self._client = None
+        self._legacy_model = None
+
         try:
-            # Configure generation parameters
-            generation_config = genai.types.GenerationConfig(
-                temperature=temperature,
-                max_output_tokens=max_tokens,
-            )
-            
-            # Generate content
-            response = self.model.generate_content(
-                prompt,
-                generation_config=generation_config
-            )
-            
-            # Extract response text
-            content = response.text
-            
-            # Build response in OpenAI-compatible format
-            return {
-                'content': content,
-                'model': self.model_name,
-                'finish_reason': 'stop',  # Gemini doesn't provide detailed finish reasons
-                'usage': {
-                    'prompt_tokens': 0,  # Gemini API doesn't expose token counts in free tier
-                    'completion_tokens': 0,
-                    'total_tokens': 0
-                },
-                'metadata': {
-                    'provider': 'Google Gemini',
-                    'id': '',
-                    'created': '',
-                    'object': 'chat.completion',
-                    'system_fingerprint': ''
-                }
-            }
-            
-        except Exception as e:
-            # Re-raise with more context
-            raise Exception(f"Gemini API error: {str(e)}")
-    
+            from google import genai  # google-genai (current SDK)
+
+            self._client = genai.Client(api_key=api_key)
+            self._sdk = "google-genai"
+        except ImportError:
+            try:
+                import google.generativeai as legacy_genai  # deprecated SDK
+            except ImportError as exc:
+                raise ImportError(
+                    "No Gemini SDK installed. Run: pip install google-genai"
+                ) from exc
+            legacy_genai.configure(api_key=api_key)
+            self._legacy_genai = legacy_genai
+            self._legacy_model = legacy_genai.GenerativeModel(self.model_name)
+            self._sdk = "google-generativeai"
+
+        logger.info("Gemini provider ready (model=%s, sdk=%s)", self.model_name, self._sdk)
+
+    def complete(self, prompt: str, temperature: float = 0.7, max_tokens: int = 4000) -> Dict[str, Any]:
+        try:
+            if self._client is not None:
+                from google.genai import types
+
+                response = self._client.models.generate_content(
+                    model=self.model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=temperature,
+                        max_output_tokens=max_tokens,
+                    ),
+                )
+            else:
+                response = self._legacy_model.generate_content(
+                    prompt,
+                    generation_config=self._legacy_genai.types.GenerationConfig(
+                        temperature=temperature,
+                        max_output_tokens=max_tokens,
+                    ),
+                )
+            content = response.text or ""
+        except Exception as exc:
+            raise RuntimeError(f"Gemini API error: {exc}") from exc
+
+        if not content.strip():
+            raise RuntimeError("Gemini returned an empty response")
+
+        usage_meta = getattr(response, "usage_metadata", None)
+        finish_reason = "stop"
+        candidates = getattr(response, "candidates", None) or []
+        if candidates and getattr(candidates[0], "finish_reason", None) is not None:
+            finish_reason = str(getattr(candidates[0].finish_reason, "name", candidates[0].finish_reason)).lower()
+
+        return {
+            "content": content,
+            "model": self.model_name,
+            "finish_reason": finish_reason,
+            "usage": {
+                "prompt_tokens": getattr(usage_meta, "prompt_token_count", 0) or 0,
+                "completion_tokens": getattr(usage_meta, "candidates_token_count", 0) or 0,
+                "total_tokens": getattr(usage_meta, "total_token_count", 0) or 0,
+            },
+            "metadata": {
+                "provider": self.get_provider_name(),
+                "sdk": self._sdk,
+                "id": getattr(response, "response_id", "") or "",
+                "created": "",
+                "object": "chat.completion",
+                "system_fingerprint": "",
+            },
+        }
+
     def get_provider_name(self) -> str:
-        """Get the provider name."""
         return "Google Gemini"

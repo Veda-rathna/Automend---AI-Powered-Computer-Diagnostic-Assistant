@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import logging
 import os
 from dotenv import load_dotenv
 
@@ -20,23 +21,36 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables from .env file
 dotenv_path = BASE_DIR / '.env'
 load_dotenv(dotenv_path)
-print(f"🔧 Loading environment from: {dotenv_path}")
-if dotenv_path.exists():
-    print(f"✅ .env file found and loaded")
-else:
-    print(f"⚠️ .env file not found - using defaults")
+
+
+def env_bool(name, default=False):
+    """Read a true/false flag from the environment."""
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    """Read a comma-separated list from the environment."""
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-4)+ynz&lhb_9bz-3ac3&=jacxcv+ouqp%*8ir=^a@+paz4l6-#'
+# Set DJANGO_SECRET_KEY in backend/.env for anything other than local development.
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false.')
+    # Development-only fallback so the project runs out of the box.
+    SECRET_KEY = 'django-insecure-dev-only-change-me'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 
 # Application definition
@@ -141,10 +155,16 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Where generated diagnostic reports are written (absolute, independent of the working directory)
+REPORTS_DIR = Path(os.getenv('REPORTS_DIR', BASE_DIR / 'reports'))
+
+# Largest file accepted by upload endpoints (bytes)
+MAX_UPLOAD_SIZE = int(os.getenv('MAX_UPLOAD_SIZE', 10 * 1024 * 1024))
+
 # CORS settings
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
+CORS_ALLOWED_ORIGINS = env_list(
+    'CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000'
+)
 
 # REST Framework settings
 REST_FRAMEWORK = {
@@ -152,3 +172,19 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ]
 }
+
+# Logging: concise console output, level controlled by LOG_LEVEL
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '[%(levelname)s] %(name)s: %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'root': {'handlers': ['console'], 'level': os.getenv('LOG_LEVEL', 'INFO')},
+}
+
+if not dotenv_path.exists():
+    logging.getLogger(__name__).info('No backend/.env file found; using default settings.')

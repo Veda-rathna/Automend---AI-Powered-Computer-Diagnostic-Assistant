@@ -674,3 +674,13 @@
     padding: 15px;
   }
 }
+
+.retry-location-btn {
+  margin-left: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}

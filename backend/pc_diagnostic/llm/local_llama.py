@@ -5,14 +5,18 @@ Implements LLM provider interface using local llama.cpp server.
 This provider connects to a locally-running LLM server using OpenAI-compatible API.
 """
 
+import logging
 import os
+from typing import Any, Dict
+
 import requests
-import urllib3
-from typing import Dict, Any
+
 from .base import LLMProvider
 
-# Disable SSL warnings for cloudflare tunnels
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+logger = logging.getLogger(__name__)
+
+DEFAULT_LLAMA_API_BASE = "http://127.0.0.1:1234"
+DEFAULT_LLAMA_MODEL_ID = "reasoning-llama-3.1-cot-re1-nmt-v2-orpo-i1"
 
 
 class LocalLlamaProvider(LLMProvider):
@@ -26,12 +30,17 @@ class LocalLlamaProvider(LLMProvider):
     def __init__(self):
         """Initialize the local LLaMA provider with server configuration."""
         # Get configuration from environment or use defaults
-        self.api_base = os.getenv("LLAMA_API_BASE", "http://127.0.0.1:1234")
-        self.model_id = os.getenv("LLAMA_MODEL_ID", "reasoning-llama-3.1-cot-re1-nmt-v2-orpo-i1")
-        
-        print(f"[SUCCESS] Local LLaMA provider initialized")
-        print(f"   API Base: {self.api_base}")
-        print(f"   Model ID: {self.model_id}")
+        self.api_base = os.getenv("LLAMA_API_BASE", DEFAULT_LLAMA_API_BASE).rstrip("/")
+        self.model_id = os.getenv("LLAMA_MODEL_ID", DEFAULT_LLAMA_MODEL_ID)
+        self.timeout = int(os.getenv("LLAMA_TIMEOUT", "600"))
+        # TLS verification stays on unless explicitly disabled (e.g. self-signed tunnel)
+        self.verify_ssl = os.getenv("LLAMA_VERIFY_SSL", "true").strip().lower() not in ("0", "false", "no")
+        if not self.verify_ssl:
+            import urllib3
+
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+        logger.info("Local LLaMA provider ready (api_base=%s, model=%s)", self.api_base, self.model_id)
     
     def complete(self, prompt: str, temperature: float = 0.7, max_tokens: int = 4000) -> Dict[str, Any]:
         """
@@ -50,8 +59,7 @@ class LocalLlamaProvider(LLMProvider):
         """
         try:
             api_url = f"{self.api_base}/v1/chat/completions"
-            print(f"[INFO] Attempting to connect to: {api_url}")
-            print(f"[INFO] Using model: {self.model_id}")
+            logger.debug("POST %s (model=%s)", api_url, self.model_id)
             
             # Parse the prompt to extract system and user messages
             # The prompt format should be "System: ...\n\nUser: ..."
@@ -66,11 +74,9 @@ class LocalLlamaProvider(LLMProvider):
                     "temperature": temperature,
                     "max_tokens": max_tokens
                 },
-                timeout=600,  # 10 minutes timeout for reasoning models
-                verify=False  # Disable SSL verification for cloudflare tunnels
+                timeout=self.timeout,  # reasoning models can be slow
+                verify=self.verify_ssl,
             )
-            
-            print(f"[SUCCESS] Response status: {response.status_code}")
             
             # Check if the request was successful
             if response.status_code != 200:
@@ -116,11 +122,11 @@ class LocalLlamaProvider(LLMProvider):
             }
             
         except requests.exceptions.ConnectionError as e:
-            raise Exception(f"Failed to connect to local LLaMA server at {self.api_base}: {str(e)}")
+            raise RuntimeError(f"Failed to connect to local LLaMA server at {self.api_base}: {e}") from e
         except requests.exceptions.Timeout as e:
-            raise Exception(f"Timeout connecting to local LLaMA server: {str(e)}")
+            raise RuntimeError(f"Timeout connecting to local LLaMA server: {e}") from e
         except Exception as e:
-            raise Exception(f"Local LLaMA error: {str(e)}")
+            raise RuntimeError(f"Local LLaMA error: {e}") from e
     
     def _parse_prompt_to_messages(self, prompt: str) -> list:
         """

@@ -4,6 +4,7 @@ import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './ServiceCenters.css';
+import { API_BASE_URL } from '../config';
 
 // Fix for default marker icons in React-Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -55,6 +56,7 @@ const ServiceCenters = () => {
   // Chennai default location (for fallback)
   const defaultLocation = { lat: 13.0827, lng: 80.2707 };
 
+  /* eslint-disable react-hooks/exhaustive-deps -- helpers below only read current state */
   useEffect(() => {
     getUserLocation();
   }, []);
@@ -68,6 +70,7 @@ const ServiceCenters = () => {
   useEffect(() => {
     filterCentersByBrand();
   }, [selectedBrand, serviceCenters]);
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   const getUserLocation = () => {
     if (!navigator.geolocation) {
@@ -117,7 +120,7 @@ const ServiceCenters = () => {
     setError(null);
 
     try {
-      const response = await axios.post('http://localhost:8000/api/service-centers/nearby/', {
+      const response = await axios.post(`${API_BASE_URL}/api/service-centers/nearby/`, {
         latitude: userLocation.lat,
         longitude: userLocation.lng,
         radius_km: radiusKm,
@@ -184,6 +187,9 @@ const ServiceCenters = () => {
       {error && (
         <div className="error-banner">
           <span>⚠️ {error}</span>
+          {locationPermission === 'denied' && (
+            <button onClick={retryLocation} className="retry-location-btn">Retry location</button>
+          )}
           <button onClick={() => setError(null)} className="close-btn">×</button>
         </div>
       )}

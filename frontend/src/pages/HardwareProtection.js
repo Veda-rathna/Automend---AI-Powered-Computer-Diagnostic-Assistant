@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './HardwareProtection.css';
+import { API_BASE_URL } from '../config';
 
 const HardwareProtection = () => {
   const [activeTab, setActiveTab] = useState('generate');
@@ -10,7 +11,6 @@ const HardwareProtection = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [password, setPassword] = useState('');
 
-  const API_BASE_URL = 'http://localhost:8000';
 
   const handleGenerateHash = async () => {
     setGenerateLoading(true);
