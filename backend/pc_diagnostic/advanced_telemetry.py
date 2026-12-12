@@ -7,11 +7,14 @@ Provides deep hardware monitoring similar to HWiNFO64 using multiple sources:
 - WMI for additional Windows metrics
 """
 
+import logging
 import os
 import sys
 import subprocess
 import json
 from typing import Dict, List, Any, Optional
+
+logger = logging.getLogger(__name__)
 
 class AdvancedTelemetry:
     """Advanced hardware telemetry collector with HWiNFO-level detail"""
@@ -64,15 +67,13 @@ class AdvancedTelemetry:
                 
                 self.librehardware_available = True
                 self.clr = clr
-                print("✅ LibreHardwareMonitor initialized successfully")
+                logger.info("LibreHardwareMonitor initialized successfully")
             else:
-                print("⚠️ LibreHardwareMonitorLib.dll not found. Advanced sensor monitoring unavailable.")
-                
+                logger.warning("LibreHardwareMonitorLib.dll not found. Advanced sensor monitoring unavailable.")
         except ImportError:
-            print("⚠️ pythonnet not installed. Run: pip install pythonnet")
+            logger.warning("pythonnet not installed. Run: pip install pythonnet")
         except Exception as e:
-            print(f"⚠️ LibreHardwareMonitor initialization failed: {str(e)}")
-    
+            logger.warning(f"LibreHardwareMonitor initialization failed: {str(e)}")
     def _init_nvml(self):
         """Initialize NVIDIA Management Library for GPU telemetry"""
         try:
@@ -80,12 +81,11 @@ class AdvancedTelemetry:
             pynvml.nvmlInit()
             self.pynvml = pynvml
             self.nvml_available = True
-            print("✅ NVIDIA NVML initialized successfully")
+            logger.info("NVIDIA NVML initialized successfully")
         except ImportError:
-            print("⚠️ pynvml not installed. Run: pip install nvidia-ml-py3")
+            logger.warning("pynvml not installed. Run: pip install nvidia-ml-py3")
         except Exception as e:
-            print(f"⚠️ NVML initialization failed: {str(e)}")
-    
+            logger.warning(f"NVML initialization failed: {str(e)}")
     def get_all_sensors(self) -> Dict[str, Any]:
         """Get comprehensive sensor data from all available sources"""
         sensor_data = {
@@ -133,8 +133,7 @@ class AdvancedTelemetry:
                 sensors.append(hw_info)
                 
         except Exception as e:
-            print(f"Error reading LibreHardware sensors: {str(e)}")
-        
+            logger.warning(f"Error reading LibreHardware sensors: {str(e)}")
         return sensors
     
     def get_nvidia_telemetry(self) -> List[Dict[str, Any]]:
@@ -182,8 +181,7 @@ class AdvancedTelemetry:
                 gpu_data.append(gpu_info)
                 
         except Exception as e:
-            print(f"Error reading NVIDIA telemetry: {str(e)}")
-        
+            logger.warning(f"Error reading NVIDIA telemetry: {str(e)}")
         return gpu_data
     
     def get_thermal_sensors(self) -> Dict[str, Any]:
@@ -206,8 +204,7 @@ class AdvancedTelemetry:
                             "unit": "°C"
                         }
         except Exception as e:
-            print(f"Error reading thermal sensors: {str(e)}")
-        
+            logger.warning(f"Error reading thermal sensors: {str(e)}")
         return thermal_data
     
     def get_power_sensors(self) -> Dict[str, Any]:
@@ -228,8 +225,7 @@ class AdvancedTelemetry:
                             "unit": "W"
                         }
         except Exception as e:
-            print(f"Error reading power sensors: {str(e)}")
-        
+            logger.warning(f"Error reading power sensors: {str(e)}")
         return power_data
     
     def get_fan_sensors(self) -> Dict[str, Any]:
@@ -250,8 +246,7 @@ class AdvancedTelemetry:
                             "unit": "RPM"
                         }
         except Exception as e:
-            print(f"Error reading fan sensors: {str(e)}")
-        
+            logger.warning(f"Error reading fan sensors: {str(e)}")
         return fan_data
     
     def get_voltage_sensors(self) -> Dict[str, Any]:
@@ -272,8 +267,7 @@ class AdvancedTelemetry:
                             "unit": "V"
                         }
         except Exception as e:
-            print(f"Error reading voltage sensors: {str(e)}")
-        
+            logger.warning(f"Error reading voltage sensors: {str(e)}")
         return voltage_data
     
     def get_clock_sensors(self) -> Dict[str, Any]:
@@ -294,8 +288,7 @@ class AdvancedTelemetry:
                             "unit": "MHz"
                         }
         except Exception as e:
-            print(f"Error reading clock sensors: {str(e)}")
-        
+            logger.warning(f"Error reading clock sensors: {str(e)}")
         return clock_data
     
     def close(self):

@@ -145,3 +145,30 @@ class ConversationApiTests(TestCase):
                                {'message_type': 'robot', 'content': 'hi'},
                                content_type='application/json')
         self.assertEqual(res.status_code, 400)
+
+
+class CompatibilityEndpointTests(TestCase):
+    @mock.patch('pc_diagnostic.views.get_llm_provider')
+    def test_ai_unavailable_returns_503(self, get_provider):
+        get_provider.return_value = _FailingProvider()
+        get_provider.return_value.complete = mock.Mock(side_effect=RuntimeError('all down'))
+        res = self.client.post('/api/compatibility/recommendations/',
+                               {'current_system': {'cpu': {'name': 'x'}}, 'budget': 20000},
+                               content_type='application/json')
+        self.assertEqual(res.status_code, 503)
+
+    def test_bad_budget_is_400(self):
+        res = self.client.post('/api/compatibility/recommendations/',
+                               {'current_system': {'cpu': {'name': 'x'}}, 'budget': 'lots'},
+                               content_type='application/json')
+        self.assertEqual(res.status_code, 400)
+
+    @mock.patch('pc_diagnostic.views.get_llm_provider')
+    def test_compatibility_status_parsing(self, get_provider):
+        get_provider.return_value = _EchoProvider('1. **Compatibility Status**: NO - this is INCOMPATIBLE')
+        res = self.client.post('/api/compatibility/check/',
+                               {'current_system': {'cpu': {'name': 'x'}}, 'proposed_upgrade': {'gpu': 'y'}},
+                               content_type='application/json')
+        data = res.json()
+        self.assertEqual(data['compatibility_status'], 'NO')
+        self.assertFalse(data['compatible'])

@@ -5,6 +5,7 @@ This module handles the generation and analysis of encrypted hardware hash files
 for detecting unauthorized hardware changes (e.g., from service center replacements).
 """
 
+import logging
 import json
 import hashlib
 import base64
@@ -22,6 +23,8 @@ try:
 except ImportError:
     WMI_AVAILABLE = False
 
+
+logger = logging.getLogger(__name__)
 
 class HardwareHashProtection:
     """

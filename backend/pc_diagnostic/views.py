@@ -897,8 +897,8 @@ def get_nearby_service_centers(request):
         try:
             user_lat = float(user_lat)
             user_lon = float(user_lon)
-            radius_km = float(radius_km)
-        except ValueError:
+            radius_km = min(max(float(radius_km), 1.0), 500.0)
+        except (TypeError, ValueError):
             return Response({
                 'success': False,
                 'error': 'Invalid latitude, longitude, or radius values'
@@ -1080,7 +1080,16 @@ Provide your response in a structured format with clear sections.
             'llm_provider': llm_provider.get_provider_name(),
         })
         
+    except RuntimeError as e:
+        # Raised when every LLM provider is unavailable
+        logger.warning("%s: %s", "Failed to check compatibility", e)
+        return Response({
+            'success': False,
+            'error': 'The AI service is unavailable. Configure GEMINI_API_KEY or start the local LLaMA server, then try again.',
+            'details': str(e),
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     except Exception as e:
+        logger.exception("Failed to check compatibility")
         return Response({
             'success': False,
             'error': f'Failed to check compatibility: {str(e)}'
@@ -1162,7 +1171,16 @@ Provide practical, specific recommendations with current Indian market prices an
             'llm_provider': llm_provider.get_provider_name(),
         })
         
+    except RuntimeError as e:
+        # Raised when every LLM provider is unavailable
+        logger.warning("%s: %s", "Failed to generate recommendations", e)
+        return Response({
+            'success': False,
+            'error': 'The AI service is unavailable. Configure GEMINI_API_KEY or start the local LLaMA server, then try again.',
+            'details': str(e),
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     except Exception as e:
+        logger.exception("Failed to generate recommendations")
         return Response({
             'success': False,
             'error': f'Failed to generate recommendations: {str(e)}'

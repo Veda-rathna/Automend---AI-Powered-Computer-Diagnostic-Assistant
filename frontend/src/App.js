@@ -7,6 +7,8 @@ import HardwareProtection from './pages/HardwareProtection';
 import ServiceCenters from './pages/ServiceCenters';
 import CompatibilityChecker from './pages/CompatibilityChecker';
 import About from './pages/About';
+import NotFound from './pages/NotFound';
+import ErrorBoundary from './components/ErrorBoundary';
 import './App.css';
 
 function App() {
@@ -14,6 +16,7 @@ function App() {
   return (
     <Router>
       <Layout>
+        <ErrorBoundary>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/diagnosis" element={<DiagnosisPage />} />
@@ -21,7 +24,9 @@ function App() {
           <Route path="/service-centers" element={<ServiceCenters />} />
           <Route path="/compatibility-checker" element={<CompatibilityChecker />} />
           <Route path="/about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
+        </ErrorBoundary>
       </Layout>
     </Router>
   );

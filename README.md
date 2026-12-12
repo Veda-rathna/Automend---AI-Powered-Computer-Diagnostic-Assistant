@@ -12,6 +12,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-2.5-8E75B2?logo=googlegemini&logoColor=white)
 ![Platform](https://img.shields.io/badge/Best%20on-Windows-0078D6?logo=windows&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [Architecture](#-architecture) · [API](#-api-reference) · [Troubleshooting](#-troubleshooting)
 
@@ -35,6 +36,7 @@
 | 💬 | **Chat history** | Conversations are auto-saved and can be reopened or deleted from the sidebar. |
 | 📄 | **Downloadable reports** | Each diagnosis can be downloaded as a JSON report with all telemetry. |
 | 🟢 | **Backend status badge** | The navigation bar shows whether the backend is reachable. Hover it to see the AI fallback chain. |
+| 🛡️ | **Crash-safe UI** | An error screen replaces blank pages, and unknown URLs show a "Page not found" page. |
 
 > [!TIP]
 > No API key? No problem. Without Gemini or a local model, AutoMend still answers using its **offline diagnostic engine**, which covers common issues: blue screens, display, slowness, network, audio, storage, overheating and power problems.
@@ -311,6 +313,13 @@ Pull the latest version. `wmi` is now installed only on Windows.
 </details>
 
 <details>
+<summary><b>Upgrade Checker says "The AI service is unavailable"</b></summary>
+
+Unlike the diagnosis chat, the Upgrade Checker needs a real AI model; it has no offline mode. Set `GEMINI_API_KEY` (with `LLM_PROVIDER=gemini`) or start your local LLaMA server.
+
+</details>
+
+<details>
 <summary><b>Hardware Protection: "Decryption failed"</b></summary>
 
 Use the same password that you used to create the `.hwh` file. If you left it empty, the default password was used, so leave it empty again.
@@ -327,6 +336,7 @@ Use the same password that you used to create the `.hwh` file. If you left it em
 - [x] Service center map, hardware fingerprinting, upgrade checker
 - [x] Chat history, downloadable reports, backend health badge
 - [x] Automated tests and CI
+- [x] MIT license
 - [ ] User accounts and authentication
 - [ ] PDF reports
 - [ ] Service centers beyond Chennai
@@ -340,7 +350,7 @@ Use the same password that you used to create the `.hwh` file. If you left it em
 
 ## 📄 License
 
-No license file has been added yet. Until one is added, all rights are reserved by the author.
+Released under the [MIT License](LICENSE).
 
 <div align="center">
 
